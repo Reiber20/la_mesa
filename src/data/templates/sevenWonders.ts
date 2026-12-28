@@ -1,0 +1,68 @@
+import type { GameTemplate } from '../../types/templates';
+
+export const sevenWondersTemplate: GameTemplate = {
+  id: 'tpl_7_wonders',
+  name: '7 Wonders',
+  description: 'Cálculo automático de tesoro (monedas ÷ 3) y símbolos científicos (a² + b² + c² + 7×sets).',
+  mode: 'sheet',
+  winCondition: 'highest',
+  minPlayers: 2,
+  maxPlayers: 7,
+  accentColor: '#d97706',
+  isCustom: false,
+  categories: [
+    {
+      id: 'military',
+      label: 'Conflictos militares',
+      description: 'Suma fichas de victoria (+1/+3/+5) y derrota (-1)',
+      group: 'Batalla y Riqueza',
+      allowNegative: true,
+      rule: { type: 'direct' },
+    },
+    {
+      id: 'treasury',
+      label: 'Tesoro (monedas)',
+      description: 'Introduce tus monedas totales: 1 PV por cada 3 monedas',
+      group: 'Batalla y Riqueza',
+      min: 0,
+      rule: { type: 'per_n', step: 3, points: 1, unitLabel: 'monedas' },
+    },
+    {
+      id: 'wonder',
+      label: 'Maravilla',
+      description: 'Puntos de las etapas construidas de tu maravilla',
+      group: 'Estructuras',
+      min: 0,
+      rule: { type: 'direct' },
+    },
+    {
+      id: 'civilian',
+      label: 'Estructuras civiles (azules)',
+      group: 'Estructuras',
+      min: 0,
+      rule: { type: 'direct' },
+    },
+    {
+      id: 'commercial',
+      label: 'Estructuras comerciales (amarillas)',
+      group: 'Estructuras',
+      min: 0,
+      rule: { type: 'direct' },
+    },
+    {
+      id: 'guilds',
+      label: 'Gremios (moradas)',
+      group: 'Estructuras',
+      min: 0,
+      rule: { type: 'direct' },
+    },
+    {
+      id: 'science',
+      label: 'Estructuras científicas (verdes)',
+      description: 'Indica cuántos símbolos de cada tipo tienes; la app calcula sets y cuadrados',
+      group: 'Ciencia',
+      inputLabels: ['Tablillas', 'Compases', 'Engranajes'],
+      rule: { type: 'science_7w' },
+    },
+  ],
+};

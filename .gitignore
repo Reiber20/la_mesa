@@ -1,0 +1,13 @@
+# Dependencias y compilación
+node_modules/
+dist/
+dist-ssr/
+*.local
+*.tsbuildinfo
+
+# Logs y editores
+logs/
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
