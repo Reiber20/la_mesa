@@ -3,6 +3,16 @@ import type { GameTemplate, WinCondition } from './templates';
 export type MatchMode = 'free' | 'rounds' | 'sheet';
 export type MatchStatus = 'in_progress' | 'paused' | 'finished';
 export type ThemePreference = 'system' | 'light' | 'dark';
+export type PlayerTokenShape = 'meeple' | 'pawn' | 'die' | 'shield' | 'star' | 'crown';
+
+export const PLAYER_TOKEN_SHAPES: { id: PlayerTokenShape; label: string }[] = [
+  { id: 'meeple', label: 'Meeple' },
+  { id: 'pawn', label: 'Peón' },
+  { id: 'die', label: 'Dado' },
+  { id: 'shield', label: 'Escudo' },
+  { id: 'star', label: 'Estrella' },
+  { id: 'crown', label: 'Corona' },
+];
 
 export interface PlayerColorOption {
   name: string;
@@ -10,24 +20,25 @@ export interface PlayerColorOption {
 }
 
 export const PLAYER_COLORS: PlayerColorOption[] = [
-  { name: 'Índigo', hex: '#4f46e5' },
-  { name: 'Esmeralda', hex: '#10b981' },
-  { name: 'Rosa', hex: '#f43f5e' },
-  { name: 'Ámbar', hex: '#f59e0b' },
-  { name: 'Cian', hex: '#06b6d4' },
-  { name: 'Violeta', hex: '#8b5cf6' },
-  { name: 'Naranja', hex: '#f97316' },
-  { name: 'Lima', hex: '#84cc16' },
-  { name: 'Azul', hex: '#3b82f6' },
-  { name: 'Fucsia', hex: '#d946ef' },
-  { name: 'Turquesa', hex: '#14b8a6' },
-  { name: 'Carmesí', hex: '#dc2626' },
+  { name: 'Rojo lacado', hex: '#C84B31' },
+  { name: 'Azul cobalto', hex: '#2D6A9F' },
+  { name: 'Verde bosque', hex: '#3A7D5C' },
+  { name: 'Mostaza', hex: '#D99B26' },
+  { name: 'Ciruela', hex: '#7B4B8A' },
+  { name: 'Turquesa', hex: '#2A8C82' },
+  { name: 'Naranja arcilla', hex: '#C96F4B' },
+  { name: 'Rosa palo', hex: '#C45B7A' },
+  { name: 'Pizarra', hex: '#5C6670' },
+  { name: 'Oliva', hex: '#7A8B3B' },
+  { name: 'Índigo', hex: '#47528C' },
+  { name: 'Cobre', hex: '#A65E3A' },
 ];
 
 export interface PlayerProfile {
   id: string;
   name: string;
   color: string;
+  tokenShape?: PlayerTokenShape;
   createdAt: string;
   updatedAt: string;
 }
@@ -37,6 +48,7 @@ export interface MatchPlayer {
   profileId?: string;
   name: string;
   color: string;
+  tokenShape?: PlayerTokenShape;
   score: number;
   roundScores: number[];
   sheetValues: Record<string, number | number[]>;

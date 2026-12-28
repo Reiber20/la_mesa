@@ -28,16 +28,16 @@ export function PwaBanner({
   return (
     <div className="space-y-2">
       {needRefresh && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm text-indigo-900 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-100">
-          <div className="flex items-center gap-2">
-            <RefreshCw className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+        <div className="tile-card flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-tile)] px-4 py-2.5 text-sm text-[var(--ink)]">
+          <div className="flex items-center gap-2 font-bold">
+            <RefreshCw className="h-4 w-4 text-[var(--accent-primary)]" strokeWidth={2.25} />
             <span>Hay una nueva versión disponible de MiContador.</span>
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onUpdateSw}
-              className="rounded-xl bg-indigo-600 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-700"
+              className="tile-btn-sm bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-extrabold text-[var(--accent-primary-ink)]"
             >
               Actualizar
             </button>
@@ -45,39 +45,39 @@ export function PwaBanner({
               type="button"
               onClick={onDismissRefresh}
               aria-label="Cerrar aviso de actualización"
-              className="rounded-lg p-1 text-indigo-500 hover:bg-indigo-100 dark:hover:bg-indigo-900"
+              className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--bg-secondary)]"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" strokeWidth={2.25} />
             </button>
           </div>
         </div>
       )}
 
       {offlineReady && (
-        <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-medium text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-200">
+        <div className="tile-panel flex items-center justify-between gap-2 px-4 py-2 text-xs font-bold text-[var(--ink)]">
           <span>Aplicación lista para usarse 100 % sin conexión.</span>
           <button
             type="button"
             onClick={onDismissOffline}
             aria-label="Cerrar aviso offline"
-            className="rounded-lg p-1 hover:bg-emerald-100 dark:hover:bg-emerald-900"
+            className="rounded-lg p-1 text-[var(--ink-muted)] hover:bg-[var(--bg-tile)]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={2.25} />
           </button>
         </div>
       )}
 
       {!isBannerDismissed && canInstall && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 to-slate-50 px-4 py-3 shadow-xs dark:border-indigo-900/50 dark:from-indigo-950/40 dark:to-slate-900">
+        <div className="tile-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white">
-              <Download className="h-4 w-4" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-[var(--border-tile)] bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]">
+              <Download className="h-4.5 w-4.5" strokeWidth={2.25} />
             </div>
             <div>
-              <p className="text-sm font-bold text-slate-900 dark:text-white">
+              <p className="font-display text-sm font-bold text-[var(--ink)]">
                 Instalar MiContador
               </p>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
+              <p className="text-xs font-medium text-[var(--ink-muted)]">
                 Úsala en pantalla completa y sin internet en tu móvil o PC.
               </p>
             </div>
@@ -86,7 +86,7 @@ export function PwaBanner({
             <button
               type="button"
               onClick={onInstall}
-              className="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-700"
+              className="tile-btn-sm bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-extrabold text-[var(--accent-primary-ink)]"
             >
               Instalar app
             </button>
@@ -94,23 +94,24 @@ export function PwaBanner({
               type="button"
               onClick={onDismiss}
               aria-label="Ocultar aviso de instalación"
-              className="rounded-xl p-1.5 text-slate-500 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-slate-800"
+              className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--bg-secondary)]"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" strokeWidth={2.25} />
             </button>
           </div>
         </div>
       )}
 
       {!isBannerDismissed && !canInstall && isIos && (
-        <div className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="tile-card flex items-start justify-between gap-3 px-4 py-3">
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-indigo-600 dark:bg-slate-800 dark:text-indigo-400">
-              <Smartphone className="h-4 w-4" />
+            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-[var(--border-tile)] bg-[var(--bg-secondary)] text-[var(--ink)]">
+              <Smartphone className="h-4 w-4" strokeWidth={2.25} />
             </div>
-            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              <strong className="text-slate-900 dark:text-white">Instalar en iOS:</strong> pulsa el icono{' '}
-              <Share className="mx-0.5 inline h-3.5 w-3.5" /> <strong>Compartir</strong> en Safari y elige{' '}
+            <p className="text-xs leading-relaxed font-medium text-[var(--ink-muted)]">
+              <strong className="text-[var(--ink)]">Instalar en iOS:</strong> pulsa el icono{' '}
+              <Share className="mx-0.5 inline h-3.5 w-3.5" strokeWidth={2.25} />{' '}
+              <strong>Compartir</strong> en Safari y elige{' '}
               <strong>«Añadir a pantalla de inicio»</strong>.
             </p>
           </div>
@@ -118,9 +119,9 @@ export function PwaBanner({
             type="button"
             onClick={onDismiss}
             aria-label="Ocultar ayuda iOS"
-            className="rounded-xl p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="rounded-lg p-1 text-[var(--ink-muted)] hover:bg-[var(--bg-secondary)]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={2.25} />
           </button>
         </div>
       )}

@@ -28,7 +28,7 @@ export function useTheme(preference: ThemePreference): { isDark: boolean } {
 
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', isDark ? '#0f172a' : '#4f46e5');
+      themeMeta.setAttribute('content', isDark ? '#1B1F23' : '#2E6F65');
     }
   }, [isDark]);
 

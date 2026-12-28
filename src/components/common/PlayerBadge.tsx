@@ -1,22 +1,18 @@
+import type { PlayerTokenShape } from '../../types/models';
+import { PlayerToken } from './PlayerToken';
+
 interface PlayerBadgeProps {
   name: string;
   color: string;
+  tokenShape?: PlayerTokenShape;
   size?: 'sm' | 'md';
 }
 
-export function PlayerBadge({ name, color, size = 'md' }: PlayerBadgeProps) {
-  const initial = name.trim().charAt(0).toUpperCase() || '?';
+export function PlayerBadge({ name, color, tokenShape = 'meeple', size = 'md' }: PlayerBadgeProps) {
   return (
-    <span className="inline-flex items-center gap-2 min-w-0">
-      <span
-        className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white shadow-xs ${
-          size === 'sm' ? 'h-6 w-6 text-xs' : 'h-8 w-8 text-sm'
-        }`}
-        style={{ backgroundColor: color }}
-      >
-        {initial}
-      </span>
-      <span className="truncate font-semibold text-slate-900 dark:text-slate-100">{name}</span>
+    <span className="inline-flex min-w-0 items-center gap-2">
+      <PlayerToken color={color} shape={tokenShape} size={size === 'sm' ? 'sm' : 'md'} />
+      <span className="truncate font-bold text-[var(--ink)]">{name}</span>
     </span>
   );
 }

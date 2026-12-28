@@ -43,9 +43,11 @@ export function App() {
 
   const [activeTab, setActiveTab] = useState<NavTab>('match');
   const [preselectedTemplateId, setPreselectedTemplateId] = useState<string | null>(null);
-  const [toast, setToast] = useState<{ text: string; actionLabel?: string; onAction?: () => void } | null>(
-    null,
-  );
+  const [toast, setToast] = useState<{
+    text: string;
+    actionLabel?: string;
+    onAction?: () => void;
+  } | null>(null);
 
   const cycleTheme = () => {
     const order: ThemePreference[] = ['system', 'light', 'dark'];
@@ -55,6 +57,10 @@ export function App() {
 
   const toggleWakeLock = () => {
     updateSettings({ keepScreenAwake: !settings.keepScreenAwake });
+  };
+
+  const toggleSound = () => {
+    updateSettings({ soundEnabled: !settings.soundEnabled });
   };
 
   const handlePlayTemplate = async (templateId: string) => {
@@ -100,15 +106,15 @@ export function App() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-[#090d16]">
-        <div className="text-center">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-table)]">
+        <div className="tile-card p-6 text-center">
           <img
             src="/icon.svg"
             alt="MiContador"
-            className="mx-auto h-14 w-14 animate-pulse rounded-2xl shadow-md"
+            className="mx-auto h-14 w-14 animate-pulse rounded-lg border-2 border-[var(--border-tile)]"
           />
-          <p className="mt-3 text-sm font-bold text-slate-600 dark:text-slate-300">
-            Cargando MiContador...
+          <p className="font-display mt-3 text-sm font-bold text-[var(--ink)]">
+            Preparando mesa de juego...
           </p>
         </div>
       </div>
@@ -126,8 +132,10 @@ export function App() {
       isDark={isDark}
       wakeLockActive={wakeLock.active}
       keepScreenAwake={settings.keepScreenAwake}
+      soundEnabled={settings.soundEnabled}
       onCycleTheme={cycleTheme}
       onToggleWakeLock={toggleWakeLock}
+      onToggleSound={toggleSound}
       bannerSlot={
         <div className="space-y-2">
           <PwaBanner
@@ -143,14 +151,14 @@ export function App() {
             onUpdateSw={() => pwa.updateServiceWorker(true)}
           />
           {toast && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/50 dark:text-emerald-200">
+            <div className="tile-card flex flex-wrap items-center justify-between gap-2 bg-[var(--accent-primary)]/15 px-4 py-2.5 text-xs font-bold text-[var(--ink)]">
               <span>{toast.text}</span>
               <div className="flex items-center gap-2">
                 {toast.actionLabel && toast.onAction && (
                   <button
                     type="button"
                     onClick={toast.onAction}
-                    className="rounded-xl bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-emerald-700"
+                    className="tile-btn-sm bg-[var(--accent-primary)] px-2.5 py-1 text-xs font-extrabold text-[var(--accent-primary-ink)]"
                   >
                     {toast.actionLabel}
                   </button>
@@ -158,7 +166,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setToast(null)}
-                  className="rounded-lg px-2 py-1 text-emerald-700 hover:bg-emerald-100 dark:text-emerald-300 dark:hover:bg-emerald-900"
+                  className="rounded-md px-2 py-1 text-xs font-bold text-[var(--ink-muted)] hover:bg-[var(--bg-secondary)]"
                 >
                   Cerrar
                 </button>
@@ -187,6 +195,7 @@ export function App() {
             <ScoreSheetView
               match={activeMatch}
               template={activeTemplate}
+              soundEnabled={settings.soundEnabled}
               onUpdateMatch={updateMatch}
               onPauseMatch={handlePauseCurrent}
               onFinishMatch={handleFinishCurrent}
@@ -194,6 +203,7 @@ export function App() {
           ) : (
             <FlexibleCounterView
               match={activeMatch}
+              soundEnabled={settings.soundEnabled}
               onUpdateMatch={updateMatch}
               onPauseMatch={handlePauseCurrent}
               onFinishMatch={handleFinishCurrent}

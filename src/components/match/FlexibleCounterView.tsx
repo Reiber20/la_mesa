@@ -11,17 +11,21 @@ import {
   Table2,
   Undo2,
 } from 'lucide-react';
+import { hapticScore } from '../../lib/haptics';
 import {
   computeRoundTotal,
   createId,
   formatDuration,
   rankPlayers,
 } from '../../lib/scoring';
+import { playWoodTap } from '../../lib/sound';
 import type { Match, ScoreAction } from '../../types/models';
 import { NumericKeypadModal } from '../common/NumericKeypadModal';
+import { LeaderCrownBadge, PlayerToken } from '../common/PlayerToken';
 
 interface FlexibleCounterViewProps {
   match: Match;
+  soundEnabled: boolean;
   onUpdateMatch: (updated: Match) => Promise<void>;
   onPauseMatch: (match: Match) => Promise<void>;
   onFinishMatch: (match: Match) => Promise<void>;
@@ -34,8 +38,14 @@ interface KeypadTarget {
   currentValue: number;
 }
 
+interface FloatingDelta {
+  key: number;
+  delta: number;
+}
+
 export function FlexibleCounterView({
   match,
+  soundEnabled,
   onUpdateMatch,
   onPauseMatch,
   onFinishMatch,
@@ -44,6 +54,8 @@ export function FlexibleCounterView({
   const [mobileRoundView, setMobileRoundView] = useState<'active' | 'table'>('active');
   const [keypadTarget, setKeypadTarget] = useState<KeypadTarget | null>(null);
   const [confirmFinish, setConfirmFinish] = useState(false);
+  const [bouncingPlayers, setBouncingPlayers] = useState<Record<string, boolean>>({});
+  const [floatingDeltas, setFloatingDeltas] = useState<Record<string, FloatingDelta>>({});
 
   useEffect(() => {
     setElapsed(match.elapsedSeconds);
@@ -55,6 +67,22 @@ export function FlexibleCounterView({
     }, 1000);
     return () => window.clearInterval(timer);
   }, [match.id]);
+
+  const triggerScoreFeedback = (playerId: string, delta: number) => {
+    hapticScore();
+    playWoodTap(soundEnabled, delta >= 0 ? 1.06 : 0.86);
+
+    setBouncingPlayers((prev) => ({ ...prev, [playerId]: true }));
+    window.setTimeout(() => {
+      setBouncingPlayers((prev) => ({ ...prev, [playerId]: false }));
+    }, 150);
+
+    const effectKey = Date.now() + Math.random();
+    setFloatingDeltas((prev) => ({
+      ...prev,
+      [playerId]: { key: effectKey, delta },
+    }));
+  };
 
   const ranked = rankPlayers(match.players, match.winCondition);
   const rankMap = new Map(ranked.map((r) => [r.player.id, r]));
@@ -79,6 +107,8 @@ export function FlexibleCounterView({
     const now = new Date().toISOString();
     const targetPlayer = match.players.find((p) => p.id === playerId);
     if (!targetPlayer) return;
+
+    triggerScoreFeedback(playerId, delta);
 
     const prevScore = targetPlayer.score;
     const nextScore = prevScore + delta;
@@ -121,8 +151,10 @@ export function FlexibleCounterView({
     const prevRoundVal = paddedRounds[roundIdx];
     if (prevRoundVal === newValue) return;
 
+    const delta = newValue - prevRoundVal;
+    triggerScoreFeedback(playerId, delta);
+
     paddedRounds[roundIdx] = newValue;
-    const prevTotal = targetPlayer.score;
     const nextTotal = computeRoundTotal(paddedRounds, match.initialScore);
 
     const action: ScoreAction = {
@@ -130,7 +162,7 @@ export function FlexibleCounterView({
       timestamp: now,
       playerId,
       roundIndex: roundIdx,
-      delta: newValue - prevRoundVal,
+      delta,
       previousScore: prevRoundVal,
       newScore: newValue,
       label: `Ronda ${roundIdx + 1}`,
@@ -146,8 +178,6 @@ export function FlexibleCounterView({
         : p,
     );
 
-    if (prevTotal === nextTotal && prevRoundVal === newValue) return;
-
     await onUpdateMatch({
       ...match,
       elapsedSeconds: elapsed,
@@ -158,6 +188,8 @@ export function FlexibleCounterView({
 
   const handleUndo = async () => {
     if (match.undoStack.length === 0) return;
+    hapticScore();
+    playWoodTap(soundEnabled, 0.8);
     const last = match.undoStack[match.undoStack.length - 1];
     const remaining = match.undoStack.slice(0, -1);
 
@@ -188,6 +220,7 @@ export function FlexibleCounterView({
   };
 
   const handleNextRound = async () => {
+    playWoodTap(soundEnabled, 1.15);
     const nextRoundNum = roundCount + 1;
     const updatedPlayers = match.players.map((p) => {
       const rounds = [...p.roundScores];
@@ -210,29 +243,29 @@ export function FlexibleCounterView({
   return (
     <div className="space-y-4">
       {/* Cabecera de partida */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="tile-card flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="truncate text-xl font-extrabold text-slate-900 dark:text-white">
+            <h2 className="font-display truncate text-xl font-bold text-[var(--ink)]">
               {match.title}
             </h2>
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600 tabular-nums dark:bg-slate-800 dark:text-slate-300">
-              <Clock className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border-tile)] bg-[var(--bg-secondary)] px-2.5 py-0.5 text-xs font-bold text-[var(--ink)] tabular-nums">
+              <Clock className="h-3.5 w-3.5" strokeWidth={2.25} />
               {formatDuration(elapsed)}
             </span>
-            <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
+            <span className="rounded-md border border-[var(--border-tile)] bg-[var(--accent-primary)]/15 px-2.5 py-0.5 text-xs font-bold text-[var(--ink)]">
               {match.winCondition === 'lowest' ? 'Gana menor puntuación' : 'Gana mayor puntuación'}
             </span>
             {match.targetScore !== undefined && (
-              <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+              <span className="rounded-md border border-[var(--border-tile)] bg-[var(--accent-ochre)]/30 px-2.5 py-0.5 text-xs font-bold text-[var(--ink)] tabular-nums">
                 Meta: {match.targetScore}
               </span>
             )}
           </div>
 
           {lastAction && lastActionPlayer && (
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Último cambio: <strong>{lastActionPlayer.name}</strong>{' '}
+            <p className="mt-1.5 text-xs font-medium text-[var(--ink-muted)]">
+              Último movimiento: <strong className="text-[var(--ink)]">{lastActionPlayer.name}</strong>{' '}
               <span className="tabular-nums">
                 ({lastAction.delta >= 0 ? `+${lastAction.delta}` : lastAction.delta}
                 {lastAction.label ? ` en ${lastAction.label}` : ''})
@@ -246,27 +279,27 @@ export function FlexibleCounterView({
             type="button"
             disabled={match.undoStack.length === 0}
             onClick={handleUndo}
-            className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="tile-btn-sm inline-flex min-h-12 items-center gap-1.5 bg-[var(--bg-secondary)] px-3.5 py-2 text-xs font-bold text-[var(--ink)]"
           >
-            <Undo2 className="h-4 w-4" />
+            <Undo2 className="h-4 w-4" strokeWidth={2.25} />
             Deshacer
           </button>
 
           <button
             type="button"
             onClick={() => onPauseMatch({ ...match, elapsedSeconds: elapsed })}
-            className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="tile-btn-sm inline-flex min-h-12 items-center gap-1.5 bg-[var(--bg-secondary)] px-3.5 py-2 text-xs font-bold text-[var(--ink)]"
           >
-            <Pause className="h-4 w-4" />
+            <Pause className="h-4 w-4" strokeWidth={2.25} />
             Pausar
           </button>
 
           <button
             type="button"
             onClick={() => setConfirmFinish(true)}
-            className="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700"
+            className="tile-btn-sm inline-flex min-h-12 items-center gap-1.5 bg-[var(--accent-primary)] px-4 py-2 text-xs font-extrabold text-[var(--accent-primary-ink)]"
           >
-            <CheckCircle2 className="h-4 w-4" />
+            <CheckCircle2 className="h-4 w-4" strokeWidth={2.25} />
             Finalizar
           </button>
         </div>
@@ -274,18 +307,18 @@ export function FlexibleCounterView({
 
       {/* Aviso de meta alcanzada */}
       {targetReachedPlayers.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+        <div className="tile-card flex flex-wrap items-center justify-between gap-3 bg-[var(--accent-ochre)]/25 px-4 py-3 text-sm text-[var(--ink)]">
+          <div className="flex items-center gap-2 font-medium">
+            <AlertTriangle className="h-5 w-5 shrink-0 text-[var(--accent-warm)]" strokeWidth={2.25} />
             <span>
               <strong>{targetReachedPlayers.map((p) => p.name).join(', ')}</strong> alcanzó la meta de{' '}
-              <strong>{match.targetScore} puntos</strong>.
+              <strong className="tabular-nums">{match.targetScore} puntos</strong>.
             </span>
           </div>
           <button
             type="button"
             onClick={() => setConfirmFinish(true)}
-            className="rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-700"
+            className="tile-btn-sm bg-[var(--accent-warm)] px-3.5 py-2 text-xs font-extrabold text-[var(--accent-warm-ink)]"
           >
             Cerrar partida
           </button>
@@ -293,67 +326,62 @@ export function FlexibleCounterView({
       )}
 
       {/* Clasificación en tiempo real */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex gap-2 overflow-x-auto pt-1 pb-1.5">
         {ranked.map(({ player, rank, isLeader }) => (
           <div
             key={player.id}
-            className={`flex shrink-0 items-center gap-2 rounded-2xl border px-3 py-2 ${
-              isLeader
-                ? 'border-amber-300 bg-amber-50/70 dark:border-amber-700/60 dark:bg-amber-950/30'
-                : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
+            className={`flex shrink-0 items-center gap-2 rounded-lg border-2 border-[var(--border-tile)] px-3 py-2 shadow-[0_2px_0_var(--shadow-tile)] ${
+              isLeader ? 'bg-[var(--accent-ochre)]/25' : 'bg-[var(--bg-tile)]'
             }`}
           >
-            <span className="text-xs font-extrabold text-slate-400 tabular-nums">{rank}.º</span>
-            <span className="h-3 w-3 rounded-full" style={{ backgroundColor: player.color }} />
-            <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
-              {player.name}
+            <span className="text-xs font-extrabold text-[var(--ink-muted)] tabular-nums">
+              {rank}.º
             </span>
-            <span className="text-sm font-black text-slate-900 tabular-nums dark:text-white">
+            <PlayerToken color={player.color} shape={player.tokenShape} size="xs" />
+            <span className="text-xs font-bold text-[var(--ink)]">{player.name}</span>
+            <span className="text-sm font-extrabold text-[var(--ink)] tabular-nums">
               {player.score}
             </span>
-            {isLeader && <Crown className="h-3.5 w-3.5 text-amber-500" />}
+            {isLeader && <Crown className="h-3.5 w-3.5 text-[var(--accent-ochre)]" strokeWidth={2.5} />}
           </div>
         ))}
       </div>
 
       {/* MODO LIBRE */}
       {match.mode === 'free' && (
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 pt-1 sm:grid-cols-2 lg:grid-cols-3">
           {match.players.map((player) => {
             const info = rankMap.get(player.id);
+            const isBouncing = Boolean(bouncingPlayers[player.id]);
+            const floatItem = floatingDeltas[player.id];
+
             return (
-              <div
-                key={player.id}
-                className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-xs transition dark:border-slate-800 dark:bg-slate-900"
-              >
+              <div key={player.id} className="tile-card relative p-4">
+                {/* Franja lacada superior */}
                 <div
-                  className="absolute inset-x-0 top-0 h-1.5"
+                  className="mb-3 h-2.5 w-full rounded-sm border border-[var(--border-tile)]"
                   style={{ backgroundColor: player.color }}
                 />
 
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
-                      style={{ backgroundColor: player.color }}
-                    >
-                      {player.name.charAt(0).toUpperCase()}
-                    </span>
+                {/* Insignia troquelada de corona en la esquina del líder */}
+                {info?.isLeader && (
+                  <div className="absolute -top-3 right-3 z-10">
+                    <LeaderCrownBadge />
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <PlayerToken color={player.color} shape={player.tokenShape} size="lg" />
                     <div className="min-w-0">
-                      <p className="truncate text-base font-bold text-slate-900 dark:text-white">
+                      <p className="font-display truncate text-base font-bold text-[var(--ink)]">
                         {player.name}
                       </p>
-                      <p className="text-xs font-semibold text-slate-400">
+                      <p className="text-xs font-bold text-[var(--ink-muted)] tabular-nums">
                         Posición {info?.rank ?? 1}.º
                       </p>
                     </div>
                   </div>
-                  {info?.isLeader && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-                      <Crown className="h-3.5 w-3.5" />
-                      Líder
-                    </span>
-                  )}
                 </div>
 
                 {/* Marcador grande táctil */}
@@ -366,19 +394,39 @@ export function FlexibleCounterView({
                       currentValue: player.score,
                     })
                   }
-                  className="my-3 flex w-full items-center justify-between rounded-2xl bg-slate-50 px-4 py-3 text-left transition hover:bg-slate-100 active:scale-99 dark:bg-slate-950/50 dark:hover:bg-slate-800/70"
+                  className="tile-panel relative my-3 flex w-full items-center justify-between px-4 py-3 text-left transition hover:brightness-98 active:translate-y-[2px]"
                 >
-                  <span className="text-5xl font-black tracking-tight text-slate-900 tabular-nums dark:text-white">
-                    {player.score}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-xl bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 shadow-xs dark:bg-slate-800 dark:text-slate-300">
-                    <Calculator className="h-3.5 w-3.5" />
+                  <div className="relative">
+                    <span
+                      className={`inline-block text-5xl font-extrabold tracking-tight text-[var(--ink)] tabular-nums transition-transform duration-150 ${
+                        isBouncing ? 'scale-110' : 'scale-100'
+                      }`}
+                    >
+                      {player.score}
+                    </span>
+
+                    {floatItem && (
+                      <span
+                        key={floatItem.key}
+                        className={`animate-score-float pointer-events-none absolute -top-2 -right-12 rounded-md border-2 border-[var(--border-tile)] px-1.5 py-0.5 text-xs font-extrabold tabular-nums shadow-[0_2px_0_var(--shadow-tile)] ${
+                          floatItem.delta >= 0
+                            ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]'
+                            : 'bg-[var(--accent-warm)] text-[var(--accent-warm-ink)]'
+                        }`}
+                      >
+                        {floatItem.delta >= 0 ? `+${floatItem.delta}` : floatItem.delta}
+                      </span>
+                    )}
+                  </div>
+
+                  <span className="tile-btn-sm inline-flex items-center gap-1 bg-[var(--bg-tile)] px-2.5 py-1.5 text-xs font-bold text-[var(--ink)]">
+                    <Calculator className="h-3.5 w-3.5" strokeWidth={2.25} />
                     Teclado
                   </span>
                 </button>
 
-                {/* Botones rápidos de suma/resta */}
-                <div className="grid grid-cols-5 gap-1.5">
+                {/* Botones rápidos de suma/resta (mínimo 48x48px) */}
+                <div className="grid grid-cols-5 gap-2">
                   {[-5, -1, 1, 5, 10].map((delta) => {
                     const isPositive = delta > 0;
                     return (
@@ -386,10 +434,10 @@ export function FlexibleCounterView({
                         key={delta}
                         type="button"
                         onClick={() => applyFreeDelta(player.id, delta)}
-                        className={`flex h-12 items-center justify-center rounded-2xl text-sm font-extrabold tabular-nums transition active:scale-95 ${
+                        className={`tile-btn flex min-h-12 min-w-12 items-center justify-center text-sm font-extrabold tabular-nums ${
                           isPositive
-                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60'
-                            : 'bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900/60'
+                            ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]'
+                            : 'bg-[var(--accent-warm)] text-[var(--accent-warm-ink)]'
                         }`}
                       >
                         {delta > 0 ? `+${delta}` : delta}
@@ -407,13 +455,13 @@ export function FlexibleCounterView({
       {match.mode === 'rounds' && (
         <div className="space-y-4">
           {/* Barra de control de ronda */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center gap-2">
-              <span className="rounded-xl bg-indigo-600 px-3 py-1 text-xs font-extrabold text-white tabular-nums">
+          <div className="tile-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-lg border-2 border-[var(--border-tile)] bg-[var(--accent-primary)] px-3 py-1 text-xs font-extrabold text-[var(--accent-primary-ink)] tabular-nums">
                 Ronda {match.currentRound} de {roundCount}
               </span>
               {roundCount > 1 && (
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1">
                   {Array.from({ length: roundCount }).map((_, idx) => (
                     <button
                       key={idx}
@@ -421,10 +469,10 @@ export function FlexibleCounterView({
                       onClick={() =>
                         onUpdateMatch({ ...match, currentRound: idx + 1, elapsedSeconds: elapsed })
                       }
-                      className={`h-7 min-w-7 rounded-lg px-2 text-xs font-bold tabular-nums transition ${
+                      className={`h-8 min-w-8 rounded-lg border-2 px-2 text-xs font-bold tabular-nums transition ${
                         idx === activeRoundIndex
-                          ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
-                          : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
+                          ? 'border-[var(--border-tile)] bg-[var(--accent-ochre)] text-[var(--accent-ochre-ink)]'
+                          : 'border-transparent text-[var(--ink-muted)] hover:bg-[var(--bg-secondary)]'
                       }`}
                     >
                       R{idx + 1}
@@ -435,14 +483,14 @@ export function FlexibleCounterView({
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="inline-grid grid-cols-2 rounded-xl bg-slate-100 p-0.5 md:hidden dark:bg-slate-800">
+              <div className="tile-panel inline-grid grid-cols-2 gap-1 p-0.5 md:hidden">
                 <button
                   type="button"
                   onClick={() => setMobileRoundView('active')}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
+                  className={`rounded-md px-2.5 py-1.5 text-xs font-bold ${
                     mobileRoundView === 'active'
-                      ? 'bg-white text-indigo-600 shadow-xs dark:bg-slate-700 dark:text-indigo-300'
-                      : 'text-slate-500'
+                      ? 'border border-[var(--border-tile)] bg-[var(--bg-tile)] text-[var(--ink)]'
+                      : 'text-[var(--ink-muted)]'
                   }`}
                 >
                   Ronda
@@ -450,10 +498,10 @@ export function FlexibleCounterView({
                 <button
                   type="button"
                   onClick={() => setMobileRoundView('table')}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
+                  className={`rounded-md px-2.5 py-1.5 text-xs font-bold ${
                     mobileRoundView === 'table'
-                      ? 'bg-white text-indigo-600 shadow-xs dark:bg-slate-700 dark:text-indigo-300'
-                      : 'text-slate-500'
+                      ? 'border border-[var(--border-tile)] bg-[var(--bg-tile)] text-[var(--ink)]'
+                      : 'text-[var(--ink-muted)]'
                   }`}
                 >
                   Tabla
@@ -463,9 +511,9 @@ export function FlexibleCounterView({
               <button
                 type="button"
                 onClick={handleNextRound}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700"
+                className="tile-btn-sm inline-flex min-h-11 items-center gap-1.5 bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-extrabold text-[var(--accent-primary-ink)]"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4" strokeWidth={2.25} />
                 Nueva ronda
               </button>
             </div>
@@ -475,27 +523,38 @@ export function FlexibleCounterView({
           <div
             className={`${
               mobileRoundView === 'table' ? 'hidden md:grid' : 'grid'
-            } gap-3 sm:grid-cols-2 lg:grid-cols-3`}
+            } gap-4 sm:grid-cols-2 lg:grid-cols-3`}
           >
             {match.players.map((player) => {
               const roundVal = player.roundScores[activeRoundIndex] ?? 0;
+              const info = rankMap.get(player.id);
+              const isBouncing = Boolean(bouncingPlayers[player.id]);
+              const floatItem = floatingDeltas[player.id];
+
               return (
-                <div
-                  key={player.id}
-                  className="rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
-                >
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className="h-3.5 w-3.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: player.color }}
-                      />
-                      <span className="truncate text-sm font-bold text-slate-900 dark:text-white">
+                <div key={player.id} className="tile-card relative p-4">
+                  {info?.isLeader && (
+                    <div className="absolute -top-3 right-3 z-10">
+                      <LeaderCrownBadge />
+                    </div>
+                  )}
+
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <PlayerToken color={player.color} shape={player.tokenShape} size="sm" />
+                      <span className="font-display truncate text-sm font-bold text-[var(--ink)]">
                         {player.name}
                       </span>
                     </div>
-                    <span className="text-xs font-semibold text-slate-500 tabular-nums dark:text-slate-400">
-                      Total: <strong className="text-slate-900 dark:text-white">{player.score}</strong>
+                    <span className="text-xs font-bold text-[var(--ink-muted)] tabular-nums">
+                      Total:{' '}
+                      <strong
+                        className={`inline-block text-sm text-[var(--ink)] transition-transform duration-150 ${
+                          isBouncing ? 'scale-110' : 'scale-100'
+                        }`}
+                      >
+                        {player.score}
+                      </strong>
                     </span>
                   </div>
 
@@ -509,14 +568,28 @@ export function FlexibleCounterView({
                         currentValue: roundVal,
                       })
                     }
-                    className="mb-2.5 flex w-full items-center justify-between rounded-2xl bg-slate-50 px-3.5 py-2.5 dark:bg-slate-950/50"
+                    className="tile-panel relative mb-3 flex w-full items-center justify-between px-3.5 py-2.5"
                   >
-                    <span className="text-xs font-semibold text-slate-500">
+                    <span className="text-xs font-bold text-[var(--ink-muted)]">
                       Ronda {activeRoundIndex + 1}
                     </span>
-                    <span className="text-3xl font-black text-slate-900 tabular-nums dark:text-white">
-                      {roundVal > 0 ? `+${roundVal}` : roundVal}
-                    </span>
+                    <div className="relative">
+                      <span className="text-3xl font-extrabold text-[var(--ink)] tabular-nums">
+                        {roundVal > 0 ? `+${roundVal}` : roundVal}
+                      </span>
+                      {floatItem && (
+                        <span
+                          key={floatItem.key}
+                          className={`animate-score-float pointer-events-none absolute -top-3 -left-12 rounded-md border-2 border-[var(--border-tile)] px-1.5 py-0.5 text-xs font-extrabold tabular-nums ${
+                            floatItem.delta >= 0
+                              ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]'
+                              : 'bg-[var(--accent-warm)] text-[var(--accent-warm-ink)]'
+                          }`}
+                        >
+                          {floatItem.delta >= 0 ? `+${floatItem.delta}` : floatItem.delta}
+                        </span>
+                      )}
+                    </div>
                   </button>
 
                   <div className="grid grid-cols-5 gap-1.5">
@@ -525,10 +598,10 @@ export function FlexibleCounterView({
                         key={delta}
                         type="button"
                         onClick={() => applyRoundDelta(player.id, activeRoundIndex, roundVal + delta)}
-                        className={`flex h-11 items-center justify-center rounded-xl text-xs font-extrabold tabular-nums transition active:scale-95 ${
+                        className={`tile-btn flex min-h-12 items-center justify-center text-xs font-extrabold tabular-nums ${
                           delta > 0
-                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300'
-                            : 'bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300'
+                            ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]'
+                            : 'bg-[var(--accent-warm)] text-[var(--accent-warm-ink)]'
                         }`}
                       >
                         {delta > 0 ? `+${delta}` : delta}
@@ -540,7 +613,7 @@ export function FlexibleCounterView({
                     <button
                       type="button"
                       onClick={() => applyRoundDelta(player.id, activeRoundIndex, roundVal * 2)}
-                      className="mt-2 w-full rounded-xl border border-sky-200 bg-sky-50 py-1.5 text-[11px] font-bold text-sky-700 hover:bg-sky-100 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-300"
+                      className="tile-btn-sm mt-2.5 w-full bg-[var(--accent-ochre)] py-2 text-xs font-extrabold text-[var(--accent-ochre-ink)] tabular-nums"
                     >
                       Penalización Skyjo ×2 ({roundVal * 2})
                     </button>
@@ -550,54 +623,54 @@ export function FlexibleCounterView({
             })}
           </div>
 
-          {/* Tabla amplia de todas las rondas */}
+          {/* Tabla amplia de todas las rondas estilo bloc impreso */}
           <div
             className={`${
               mobileRoundView === 'active' ? 'hidden md:block' : 'block'
-            } overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900`}
+            } tile-card overflow-hidden`}
           >
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+            <div className="flex items-center justify-between border-b-2 border-[var(--border-tile)] bg-[var(--bg-secondary)] px-4 py-3">
               <div className="flex items-center gap-2">
-                <Table2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Tabla completa de rondas
+                <Table2 className="h-4.5 w-4.5 text-[var(--accent-primary)]" strokeWidth={2.25} />
+                <h3 className="font-display text-sm font-bold text-[var(--ink)]">
+                  Hoja de rondas
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={handleNextRound}
-                className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:underline dark:text-indigo-400"
+                className="inline-flex items-center gap-1 text-xs font-extrabold text-[var(--accent-primary)] hover:underline"
               >
-                Añadir ronda <ArrowRight className="h-3.5 w-3.5" />
+                Añadir ronda <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.25} />
               </button>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-950/40">
-                    <th className="px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <tr className="border-b-2 border-[var(--border-tile)] bg-[var(--bg-secondary)]/55">
+                    <th className="px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
                       Ronda
                     </th>
                     {match.players.map((p) => (
                       <th key={p.id} className="px-4 py-2.5 text-center">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
-                          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: p.color }} />
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ink)]">
+                          <PlayerToken color={p.color} shape={p.tokenShape} size="xs" />
                           {p.name}
                         </span>
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody>
                   {Array.from({ length: roundCount }).map((_, rIdx) => (
                     <tr
                       key={rIdx}
-                      className={
-                        rIdx === activeRoundIndex ? 'bg-indigo-50/40 dark:bg-indigo-950/20' : ''
-                      }
+                      className={`border-b border-dashed border-[var(--border-tile)]/35 ${
+                        rIdx === activeRoundIndex ? 'bg-[var(--accent-ochre)]/10' : ''
+                      }`}
                     >
-                      <td className="px-4 py-2.5 text-xs font-bold text-slate-500 tabular-nums">
+                      <td className="px-4 py-2.5 text-xs font-extrabold text-[var(--ink-muted)] tabular-nums">
                         Ronda {rIdx + 1}
                       </td>
                       {match.players.map((p) => {
@@ -614,7 +687,7 @@ export function FlexibleCounterView({
                                   currentValue: val,
                                 })
                               }
-                              className="w-full rounded-xl py-1.5 font-semibold text-slate-800 tabular-nums hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                              className="min-h-10 w-full rounded-lg border border-transparent py-1.5 font-bold text-[var(--ink)] tabular-nums hover:border-[var(--border-tile)] hover:bg-[var(--bg-secondary)]"
                             >
                               {val > 0 ? `+${val}` : val}
                             </button>
@@ -625,8 +698,8 @@ export function FlexibleCounterView({
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="border-t-2 border-slate-200 bg-slate-50 font-extrabold dark:border-slate-700 dark:bg-slate-950/60">
-                    <td className="px-4 py-3 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  <tr className="border-t-4 border-double border-[var(--border-tile)] bg-[#E2A832]/20 font-extrabold dark:bg-[#E9B949]/20">
+                    <td className="font-display px-4 py-3 text-xs uppercase tracking-wider text-[var(--ink)]">
                       Total
                     </td>
                     {match.players.map((p) => {
@@ -634,13 +707,17 @@ export function FlexibleCounterView({
                       return (
                         <td
                           key={p.id}
-                          className={`px-4 py-3 text-center text-base tabular-nums ${
-                            isLeader
-                              ? 'text-indigo-600 dark:text-indigo-400'
-                              : 'text-slate-900 dark:text-white'
-                          }`}
+                          className="px-4 py-3 text-center text-lg font-extrabold text-[var(--ink)] tabular-nums"
                         >
-                          {p.score}
+                          <span className="inline-flex items-center gap-1">
+                            {p.score}
+                            {isLeader && (
+                              <Crown
+                                className="h-4 w-4 text-[var(--accent-ochre)]"
+                                strokeWidth={2.5}
+                              />
+                            )}
+                          </span>
                         </td>
                       );
                     })}
@@ -678,17 +755,17 @@ export function FlexibleCounterView({
       {/* Confirmación de fin de partida */}
       {confirmFinish && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#24211E]/60 p-4 dark:bg-[#0E1114]/75"
           onClick={() => setConfirmFinish(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="tile-card w-full max-w-md p-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+            <h3 className="font-display text-lg font-bold text-[var(--ink)]">
               ¿Finalizar y guardar partida?
             </h3>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm font-medium text-[var(--ink-muted)]">
               Se guardará el resultado en el historial y las estadísticas.
             </p>
 
@@ -696,28 +773,30 @@ export function FlexibleCounterView({
               {ranked.map(({ player, rank, isLeader }) => (
                 <div
                   key={player.id}
-                  className={`flex items-center justify-between rounded-2xl px-3.5 py-2.5 ${
-                    isLeader
-                      ? 'bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-200'
-                      : 'bg-slate-50 dark:bg-slate-800/60'
+                  className={`flex items-center justify-between rounded-lg border-2 border-[var(--border-tile)] px-3.5 py-2.5 ${
+                    isLeader ? 'bg-[var(--accent-ochre)]/25' : 'bg-[var(--bg-secondary)]/60'
                   }`}
                 >
-                  <span className="flex items-center gap-2 text-sm font-bold">
-                    <span className="w-5 text-xs text-slate-400">{rank}.º</span>
-                    <span className="h-3 w-3 rounded-full" style={{ backgroundColor: player.color }} />
+                  <span className="flex items-center gap-2 text-sm font-bold text-[var(--ink)]">
+                    <span className="w-5 text-xs text-[var(--ink-muted)] tabular-nums">{rank}.º</span>
+                    <PlayerToken color={player.color} shape={player.tokenShape} size="sm" />
                     {player.name}
-                    {isLeader && <Crown className="h-4 w-4 text-amber-500" />}
+                    {isLeader && (
+                      <Crown className="h-4 w-4 text-[var(--accent-ochre)]" strokeWidth={2.25} />
+                    )}
                   </span>
-                  <span className="text-base font-black tabular-nums">{player.score}</span>
+                  <span className="text-base font-extrabold text-[var(--ink)] tabular-nums">
+                    {player.score}
+                  </span>
                 </div>
               ))}
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => setConfirmFinish(false)}
-                className="rounded-2xl border border-slate-200 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="tile-btn min-h-12 bg-[var(--bg-secondary)] py-2.5 text-sm font-bold text-[var(--ink)]"
               >
                 Seguir jugando
               </button>
@@ -727,7 +806,7 @@ export function FlexibleCounterView({
                   setConfirmFinish(false);
                   await onFinishMatch({ ...match, elapsedSeconds: elapsed });
                 }}
-                className="rounded-2xl bg-emerald-600 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
+                className="tile-btn min-h-12 bg-[var(--accent-primary)] py-2.5 text-sm font-extrabold text-[var(--accent-primary-ink)]"
               >
                 Guardar resultado
               </button>

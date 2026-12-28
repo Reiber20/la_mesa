@@ -10,6 +10,7 @@ import {
   Undo2,
   UserCheck,
 } from 'lucide-react';
+import { hapticScore } from '../../lib/haptics';
 import {
   computeSheetBreakdown,
   createId,
@@ -17,13 +18,16 @@ import {
   formatDuration,
   rankPlayers,
 } from '../../lib/scoring';
+import { playWoodTap } from '../../lib/sound';
 import type { Match, ScoreAction } from '../../types/models';
 import type { GameTemplate, ScoringCategory } from '../../types/templates';
 import { NumericKeypadModal } from '../common/NumericKeypadModal';
+import { LeaderCrownBadge, PlayerToken } from '../common/PlayerToken';
 
 interface ScoreSheetViewProps {
   match: Match;
   template: GameTemplate;
+  soundEnabled: boolean;
   onUpdateMatch: (updated: Match) => Promise<void>;
   onPauseMatch: (match: Match) => Promise<void>;
   onFinishMatch: (match: Match) => Promise<void>;
@@ -39,6 +43,7 @@ interface SheetKeypadTarget {
 export function ScoreSheetView({
   match,
   template,
+  soundEnabled,
   onUpdateMatch,
   onPauseMatch,
   onFinishMatch,
@@ -48,6 +53,10 @@ export function ScoreSheetView({
   const [mobileMode, setMobileMode] = useState<'player' | 'compare'>('player');
   const [keypadTarget, setKeypadTarget] = useState<SheetKeypadTarget | null>(null);
   const [confirmFinish, setConfirmFinish] = useState(false);
+  const [bouncingPlayers, setBouncingPlayers] = useState<Record<string, boolean>>({});
+  const [floatingDeltas, setFloatingDeltas] = useState<
+    Record<string, { key: number; delta: number }>
+  >({});
 
   useEffect(() => {
     setElapsed(match.elapsedSeconds);
@@ -66,7 +75,6 @@ export function ScoreSheetView({
     return () => window.clearInterval(timer);
   }, [match.id]);
 
-  // Agrupar categorías manteniendo orden de aparición
   const groupedCategories = useMemo(() => {
     const groups: { name: string; items: ScoringCategory[] }[] = [];
     for (const cat of template.categories) {
@@ -85,6 +93,23 @@ export function ScoreSheetView({
   const activePlayer =
     match.players.find((p) => p.id === selectedPlayerId) ?? match.players[0];
 
+  const triggerSheetFeedback = (playerId: string, pointDelta: number) => {
+    hapticScore();
+    playWoodTap(soundEnabled, pointDelta >= 0 ? 1.05 : 0.85);
+
+    setBouncingPlayers((prev) => ({ ...prev, [playerId]: true }));
+    window.setTimeout(() => {
+      setBouncingPlayers((prev) => ({ ...prev, [playerId]: false }));
+    }, 150);
+
+    if (pointDelta !== 0) {
+      setFloatingDeltas((prev) => ({
+        ...prev,
+        [playerId]: { key: Date.now() + Math.random(), delta: pointDelta },
+      }));
+    }
+  };
+
   const updateSheetValue = async (
     playerId: string,
     category: ScoringCategory,
@@ -96,6 +121,8 @@ export function ScoreSheetView({
     const prevScore = targetPlayer.score;
     const prevPoints = evaluateCategoryPoints(category, targetPlayer.sheetValues[category.id]);
     const nextPoints = evaluateCategoryPoints(category, nextRawValue);
+
+    triggerSheetFeedback(playerId, nextPoints - prevPoints);
 
     const nextSheetValues = {
       ...targetPlayer.sheetValues,
@@ -113,9 +140,6 @@ export function ScoreSheetView({
       label: category.label,
     };
 
-    // Guardamos snapshot previo en label/undo? Mejor guardamos la copia anterior de sheetValues en el estado simple:
-    // Para que undo funcione exacto en hoja, almacenamos un valor previo serializado en label solo si hace falta,
-    // o recalculamos delta directo sobre sheetValues con mapa simple.
     const updatedPlayers = match.players.map((p) =>
       p.id === playerId
         ? {
@@ -126,12 +150,11 @@ export function ScoreSheetView({
         : p,
     );
 
-    // Guardamos también en sessionStorage/prop? No, mejor guardamos el valor anterior dentro de undoStack aprovechando `label` o recalculando:
-    // Simplificación limpia: guardamos el estado previo de esa celda codificado en un mapa ligero por `action.id` en memoria o dentro de `notes`? No hace falta ensuciar `notes`.
-    // Guardamos en undoStack con snapshot JSON en `label`? No, `label` se muestra al usuario si queremos. Usaremos un diccionario en memoria para undo de hoja + fallback seguro!
     sheetUndoSnapshots.set(action.id, {
       categoryId: category.id,
-      previousRaw: targetPlayer.sheetValues[category.id] ?? (category.rule.type === 'science_7w' ? [0, 0, 0] : 0),
+      previousRaw:
+        targetPlayer.sheetValues[category.id] ??
+        (category.rule.type === 'science_7w' ? [0, 0, 0] : 0),
     });
 
     await onUpdateMatch({
@@ -147,6 +170,9 @@ export function ScoreSheetView({
     const last = match.undoStack[match.undoStack.length - 1];
     const snapshot = sheetUndoSnapshots.get(last.id);
     if (!snapshot) return;
+
+    hapticScore();
+    playWoodTap(soundEnabled, 0.8);
 
     const updatedPlayers = match.players.map((p) => {
       if (p.id !== last.playerId) return p;
@@ -180,7 +206,11 @@ export function ScoreSheetView({
     return next;
   };
 
-  const renderScienceInputs = (playerId: string, cat: ScoringCategory, raw: number | number[] | undefined) => {
+  const renderScienceInputs = (
+    playerId: string,
+    cat: ScoringCategory,
+    raw: number | number[] | undefined,
+  ) => {
     const arr = Array.isArray(raw) ? raw : [0, 0, 0];
     const labels = cat.inputLabels ?? ['Símbolo A', 'Símbolo B', 'Símbolo C'];
     const totalPts = evaluateCategoryPoints(cat, arr);
@@ -198,9 +228,9 @@ export function ScoreSheetView({
             return (
               <div
                 key={lbl}
-                className="rounded-xl border border-slate-200 bg-slate-50 p-1.5 text-center dark:border-slate-700 dark:bg-slate-800/60"
+                className="rounded-lg border-2 border-[var(--border-tile)] bg-[var(--bg-secondary)] p-1.5 text-center"
               >
-                <span className="block truncate text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                <span className="block truncate text-[10px] font-bold text-[var(--ink-muted)]">
                   {lbl}
                 </span>
                 <div className="mt-1 flex items-center justify-between gap-1">
@@ -208,27 +238,27 @@ export function ScoreSheetView({
                     type="button"
                     onClick={() => updateIdx(-1)}
                     aria-label={`Restar ${lbl}`}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-slate-700 shadow-xs hover:bg-slate-100 dark:bg-slate-700 dark:text-white"
+                    className="tile-btn-sm flex h-8 w-8 items-center justify-center bg-[var(--bg-tile)] text-[var(--ink)]"
                   >
-                    <Minus className="h-3.5 w-3.5" />
+                    <Minus className="h-3.5 w-3.5" strokeWidth={2.25} />
                   </button>
-                  <span className="text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
+                  <span className="text-sm font-extrabold text-[var(--ink)] tabular-nums">
                     {count}
                   </span>
                   <button
                     type="button"
                     onClick={() => updateIdx(1)}
                     aria-label={`Sumar ${lbl}`}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-slate-700 shadow-xs hover:bg-slate-100 dark:bg-slate-700 dark:text-white"
+                    className="tile-btn-sm flex h-8 w-8 items-center justify-center bg-[var(--bg-tile)] text-[var(--ink)]"
                   >
-                    <Plus className="h-3.5 w-3.5" />
+                    <Plus className="h-3.5 w-3.5" strokeWidth={2.25} />
                   </button>
                 </div>
               </div>
             );
           })}
         </div>
-        <div className="text-right text-xs font-bold text-emerald-600 tabular-nums dark:text-emerald-400">
+        <div className="text-right text-xs font-extrabold text-[var(--accent-primary)] tabular-nums">
           Ciencia: +{totalPts} PV
         </div>
       </div>
@@ -238,77 +268,100 @@ export function ScoreSheetView({
   return (
     <div className="space-y-4">
       {/* Barra superior */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="tile-card flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className="h-3.5 w-3.5 rounded-full shrink-0"
+              className="h-3.5 w-3.5 shrink-0 rounded-sm border border-[var(--border-tile)]"
               style={{ backgroundColor: template.accentColor }}
             />
-            <h2 className="truncate text-xl font-extrabold text-slate-900 dark:text-white">
+            <h2 className="font-display truncate text-xl font-bold text-[var(--ink)]">
               {match.title}
             </h2>
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600 tabular-nums dark:bg-slate-800 dark:text-slate-300">
-              <Clock className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border-tile)] bg-[var(--bg-secondary)] px-2.5 py-0.5 text-xs font-bold text-[var(--ink)] tabular-nums">
+              <Clock className="h-3.5 w-3.5" strokeWidth={2.25} />
               {formatDuration(elapsed)}
             </span>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Hoja automática de puntuación · {template.categories.length} categorías
+          <p className="mt-1 text-xs font-medium text-[var(--ink-muted)]">
+            Hoja de puntuación impresa · {template.categories.length} categorías
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            disabled={match.undoStack.length === 0 || !sheetUndoSnapshots.has(match.undoStack[match.undoStack.length - 1]?.id ?? '')}
+            disabled={
+              match.undoStack.length === 0 ||
+              !sheetUndoSnapshots.has(match.undoStack[match.undoStack.length - 1]?.id ?? '')
+            }
             onClick={handleUndo}
-            className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="tile-btn-sm inline-flex min-h-12 items-center gap-1.5 bg-[var(--bg-secondary)] px-3.5 py-2 text-xs font-bold text-[var(--ink)]"
           >
-            <Undo2 className="h-4 w-4" />
+            <Undo2 className="h-4 w-4" strokeWidth={2.25} />
             Deshacer
           </button>
           <button
             type="button"
             onClick={() => onPauseMatch({ ...match, elapsedSeconds: elapsed })}
-            className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="tile-btn-sm inline-flex min-h-12 items-center gap-1.5 bg-[var(--bg-secondary)] px-3.5 py-2 text-xs font-bold text-[var(--ink)]"
           >
-            <Pause className="h-4 w-4" />
+            <Pause className="h-4 w-4" strokeWidth={2.25} />
             Pausar
           </button>
           <button
             type="button"
             onClick={() => setConfirmFinish(true)}
-            className="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-700"
+            className="tile-btn-sm inline-flex min-h-12 items-center gap-1.5 bg-[var(--accent-primary)] px-4 py-2 text-xs font-extrabold text-[var(--accent-primary-ink)]"
           >
-            <CheckCircle2 className="h-4 w-4" />
+            <CheckCircle2 className="h-4 w-4" strokeWidth={2.25} />
             Finalizar
           </button>
         </div>
       </div>
 
       {/* Clasificación en tiempo real */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {ranked.map(({ player, rank, isLeader }) => (
-          <div
-            key={player.id}
-            className={`flex shrink-0 items-center gap-2 rounded-2xl border px-3 py-2 ${
-              isLeader
-                ? 'border-amber-300 bg-amber-50/70 dark:border-amber-700/60 dark:bg-amber-950/30'
-                : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
-            }`}
-          >
-            <span className="text-xs font-extrabold text-slate-400 tabular-nums">{rank}.º</span>
-            <span className="h-3 w-3 rounded-full" style={{ backgroundColor: player.color }} />
-            <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
-              {player.name}
-            </span>
-            <span className="text-sm font-black text-slate-900 tabular-nums dark:text-white">
-              {player.score}
-            </span>
-            {isLeader && <Crown className="h-3.5 w-3.5 text-amber-500" />}
-          </div>
-        ))}
+      <div className="flex gap-2 overflow-x-auto pt-1 pb-1.5">
+        {ranked.map(({ player, rank, isLeader }) => {
+          const isBouncing = Boolean(bouncingPlayers[player.id]);
+          const floatItem = floatingDeltas[player.id];
+          return (
+            <div
+              key={player.id}
+              className={`relative flex shrink-0 items-center gap-2 rounded-lg border-2 border-[var(--border-tile)] px-3 py-2 shadow-[0_2px_0_var(--shadow-tile)] ${
+                isLeader ? 'bg-[var(--accent-ochre)]/25' : 'bg-[var(--bg-tile)]'
+              }`}
+            >
+              <span className="text-xs font-extrabold text-[var(--ink-muted)] tabular-nums">
+                {rank}.º
+              </span>
+              <PlayerToken color={player.color} shape={player.tokenShape} size="xs" />
+              <span className="text-xs font-bold text-[var(--ink)]">{player.name}</span>
+              <span
+                className={`inline-block text-sm font-extrabold text-[var(--ink)] tabular-nums transition-transform duration-150 ${
+                  isBouncing ? 'scale-110' : 'scale-100'
+                }`}
+              >
+                {player.score}
+              </span>
+              {isLeader && (
+                <Crown className="h-3.5 w-3.5 text-[var(--accent-ochre)]" strokeWidth={2.5} />
+              )}
+              {floatItem && (
+                <span
+                  key={floatItem.key}
+                  className={`animate-score-float pointer-events-none absolute -top-3 right-1 rounded border border-[var(--border-tile)] px-1 text-[10px] font-extrabold tabular-nums ${
+                    floatItem.delta >= 0
+                      ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]'
+                      : 'bg-[var(--accent-warm)] text-[var(--accent-warm-ink)]'
+                  }`}
+                >
+                  {floatItem.delta >= 0 ? `+${floatItem.delta}` : floatItem.delta}
+                </span>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {/* Selector móvil: Rellenar jugador vs Comparativa */}
@@ -322,27 +375,28 @@ export function ScoreSheetView({
                 setSelectedPlayerId(p.id);
                 setMobileMode('player');
               }}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+              className={`tile-btn-sm inline-flex min-h-11 shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-bold ${
                 mobileMode === 'player' && activePlayer?.id === p.id
-                  ? 'border-indigo-500 bg-indigo-600 text-white'
-                  : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]'
+                  : 'bg-[var(--bg-tile)] text-[var(--ink)]'
               }`}
             >
-              <span
-                className="h-2.5 w-2.5 rounded-full border border-white/50"
-                style={{ backgroundColor: p.color }}
-              />
+              <PlayerToken color={p.color} shape={p.tokenShape} size="xs" />
               {p.name}
-              <span className="tabular-nums opacity-85">({p.score})</span>
+              <span className="tabular-nums opacity-90">({p.score})</span>
             </button>
           ))}
         </div>
         <button
           type="button"
           onClick={() => setMobileMode((prev) => (prev === 'player' ? 'compare' : 'player'))}
-          className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+          className="tile-btn-sm inline-flex min-h-11 shrink-0 items-center gap-1 bg-[var(--bg-secondary)] px-3 py-1.5 text-xs font-bold text-[var(--ink)]"
         >
-          {mobileMode === 'player' ? <Table2 className="h-3.5 w-3.5" /> : <UserCheck className="h-3.5 w-3.5" />}
+          {mobileMode === 'player' ? (
+            <Table2 className="h-3.5 w-3.5" strokeWidth={2.25} />
+          ) : (
+            <UserCheck className="h-3.5 w-3.5" strokeWidth={2.25} />
+          )}
           {mobileMode === 'player' ? 'Tabla' : 'Ficha'}
         </button>
       </div>
@@ -350,16 +404,19 @@ export function ScoreSheetView({
       {/* VISTA MÓVIL POR JUGADOR */}
       {mobileMode === 'player' && activePlayer && (
         <div className="space-y-4 md:hidden">
-          {groupedCategories.map((group) => (
-            <div
-              key={group.name}
-              className="rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
-            >
-              <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+          {groupedCategories.map((group, groupIdx) => (
+            <div key={group.name} className="tile-card relative p-4">
+              {groupIdx === 0 && ranked[0]?.player.score === activePlayer.score && (
+                <div className="absolute -top-3 right-3">
+                  <LeaderCrownBadge />
+                </div>
+              )}
+
+              <h3 className="font-display mb-3 border-b-2 border-dashed border-[var(--border-tile)]/35 pb-2 text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]">
                 {group.name}
               </h3>
 
-              <div className="space-y-3">
+              <div className="divide-y divide-dashed divide-[var(--border-tile)]/30">
                 {group.items.map((cat) => {
                   const raw = activePlayer.sheetValues[cat.id];
                   const points = evaluateCategoryPoints(cat, raw);
@@ -367,27 +424,22 @@ export function ScoreSheetView({
                   const showConversion = cat.rule.type !== 'direct' && cat.rule.type !== 'science_7w';
 
                   return (
-                    <div
-                      key={cat.id}
-                      className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-950/40"
-                    >
+                    <div key={cat.id} className="py-3 first:pt-1 last:pb-1">
                       <div className="mb-2 flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-sm font-bold text-slate-900 dark:text-white">
-                            {cat.label}
-                          </p>
+                          <p className="text-sm font-bold text-[var(--ink)]">{cat.label}</p>
                           {cat.description && (
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            <p className="text-[11px] font-medium text-[var(--ink-muted)]">
                               {cat.description}
                             </p>
                           )}
                         </div>
                         {showConversion && (
                           <span
-                            className={`shrink-0 rounded-lg px-2 py-0.5 text-xs font-extrabold tabular-nums ${
+                            className={`shrink-0 rounded-md border border-[var(--border-tile)] px-2 py-0.5 text-xs font-extrabold tabular-nums ${
                               points >= 0
-                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
+                                ? 'bg-[var(--accent-primary)]/15 text-[var(--ink)]'
+                                : 'bg-[var(--accent-warm)]/20 text-[var(--ink)]'
                             }`}
                           >
                             {points >= 0 ? `+${points}` : points} PV
@@ -409,9 +461,9 @@ export function ScoreSheetView({
                               )
                             }
                             aria-label={`Restar 1 a ${cat.label}`}
-                            className="flex h-11 w-14 items-center justify-center rounded-xl bg-white text-slate-700 shadow-xs active:scale-95 dark:bg-slate-800 dark:text-white"
+                            className="tile-btn flex min-h-12 min-w-14 items-center justify-center bg-[var(--accent-warm)] text-[var(--accent-warm-ink)]"
                           >
-                            <Minus className="h-5 w-5" />
+                            <Minus className="h-5 w-5" strokeWidth={2.5} />
                           </button>
 
                           <button
@@ -424,7 +476,7 @@ export function ScoreSheetView({
                                 currentValue: numericVal,
                               })
                             }
-                            className="flex h-11 flex-1 items-center justify-center rounded-xl bg-white text-xl font-black text-slate-900 tabular-nums shadow-xs dark:bg-slate-800 dark:text-white"
+                            className="tile-input flex min-h-12 flex-1 items-center justify-center text-xl font-extrabold tabular-nums"
                           >
                             {numericVal}
                           </button>
@@ -439,9 +491,9 @@ export function ScoreSheetView({
                               )
                             }
                             aria-label={`Sumar 1 a ${cat.label}`}
-                            className="flex h-11 w-14 items-center justify-center rounded-xl bg-white text-slate-700 shadow-xs active:scale-95 dark:bg-slate-800 dark:text-white"
+                            className="tile-btn flex min-h-12 min-w-14 items-center justify-center bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]"
                           >
-                            <Plus className="h-5 w-5" />
+                            <Plus className="h-5 w-5" strokeWidth={2.5} />
                           </button>
                         </div>
                       )}
@@ -454,27 +506,24 @@ export function ScoreSheetView({
         </div>
       )}
 
-      {/* TABLA AMPLIA (SIEMPRE EN ESCRITORIO, OPCIONAL EN MÓVIL) */}
+      {/* TABLA AMPLIA ESTILO BLOC IMPRESO (SIEMPRE EN ESCRITORIO, OPCIONAL EN MÓVIL) */}
       <div
         className={`${
           mobileMode === 'compare' ? 'block' : 'hidden md:block'
-        } overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900`}
+        } tile-card overflow-hidden`}
       >
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-950/50">
-                <th className="min-w-[200px] px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              <tr className="border-b-2 border-[var(--border-tile)] bg-[var(--bg-secondary)]">
+                <th className="min-w-[200px] px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-[var(--ink)]">
                   Categoría
                 </th>
                 {match.players.map((p) => (
                   <th key={p.id} className="min-w-[140px] px-3 py-3 text-center">
                     <div className="inline-flex items-center gap-2">
-                      <span
-                        className="h-3 w-3 rounded-full"
-                        style={{ backgroundColor: p.color }}
-                      />
-                      <span className="text-sm font-extrabold text-slate-900 dark:text-white">
+                      <PlayerToken color={p.color} shape={p.tokenShape} size="sm" />
+                      <span className="font-display text-sm font-bold text-[var(--ink)]">
                         {p.name}
                       </span>
                     </div>
@@ -482,23 +531,26 @@ export function ScoreSheetView({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody>
               {groupedCategories.map((group) => (
                 <Fragment key={group.name}>
-                  <tr className="bg-slate-50/50 dark:bg-slate-950/30">
+                  <tr className="border-y border-dashed border-[var(--border-tile)]/40 bg-[var(--bg-secondary)]/55">
                     <td
                       colSpan={match.players.length + 1}
-                      className="px-4 py-2 text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400"
+                      className="font-display px-4 py-2 text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]"
                     >
                       {group.name}
                     </td>
                   </tr>
                   {group.items.map((cat) => (
-                    <tr key={cat.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
+                    <tr
+                      key={cat.id}
+                      className="border-b border-dashed border-[var(--border-tile)]/35 hover:bg-[var(--bg-secondary)]/25"
+                    >
                       <td className="px-4 py-3 align-middle">
-                        <p className="font-bold text-slate-900 dark:text-white">{cat.label}</p>
+                        <p className="font-bold text-[var(--ink)]">{cat.label}</p>
                         {cat.description && (
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          <p className="text-[11px] font-medium text-[var(--ink-muted)]">
                             {cat.description}
                           </p>
                         )}
@@ -515,16 +567,16 @@ export function ScoreSheetView({
                               renderScienceInputs(p.id, cat, raw)
                             ) : (
                               <div className="inline-flex flex-col items-center gap-1">
-                                <div className="inline-flex items-center gap-1">
+                                <div className="inline-flex items-center gap-1.5">
                                   <button
                                     type="button"
                                     onClick={() =>
                                       updateSheetValue(p.id, cat, clampValue(cat, numVal - 1))
                                     }
                                     aria-label={`Restar 1 a ${cat.label} para ${p.name}`}
-                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                    className="tile-btn-sm flex h-9 w-9 items-center justify-center bg-[var(--bg-secondary)] text-[var(--ink)]"
                                   >
-                                    <Minus className="h-3.5 w-3.5" />
+                                    <Minus className="h-3.5 w-3.5" strokeWidth={2.25} />
                                   </button>
                                   <button
                                     type="button"
@@ -536,7 +588,7 @@ export function ScoreSheetView({
                                         currentValue: numVal,
                                       })
                                     }
-                                    className="min-w-[48px] rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-base font-extrabold text-slate-900 tabular-nums hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-950/60 dark:text-white"
+                                    className="tile-input min-w-[50px] px-2 py-1.5 text-base font-extrabold tabular-nums"
                                   >
                                     {numVal}
                                   </button>
@@ -546,17 +598,17 @@ export function ScoreSheetView({
                                       updateSheetValue(p.id, cat, clampValue(cat, numVal + 1))
                                     }
                                     aria-label={`Sumar 1 a ${cat.label} para ${p.name}`}
-                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                    className="tile-btn-sm flex h-9 w-9 items-center justify-center bg-[var(--bg-secondary)] text-[var(--ink)]"
                                   >
-                                    <Plus className="h-3.5 w-3.5" />
+                                    <Plus className="h-3.5 w-3.5" strokeWidth={2.25} />
                                   </button>
                                 </div>
                                 {showConv && (
                                   <span
-                                    className={`text-[11px] font-bold tabular-nums ${
+                                    className={`text-[11px] font-extrabold tabular-nums ${
                                       pts >= 0
-                                        ? 'text-emerald-600 dark:text-emerald-400'
-                                        : 'text-rose-600 dark:text-rose-400'
+                                        ? 'text-[var(--accent-primary)]'
+                                        : 'text-[var(--accent-warm)]'
                                     }`}
                                   >
                                     {pts >= 0 ? `+${pts}` : pts} PV
@@ -573,22 +625,31 @@ export function ScoreSheetView({
               ))}
             </tbody>
             <tfoot>
-              <tr className="border-t-2 border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950/60">
-                <td className="px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              <tr className="border-t-4 border-double border-[var(--border-tile)] bg-[#E2A832]/20 dark:bg-[#E9B949]/20">
+                <td className="font-display px-4 py-3 text-xs font-bold uppercase tracking-wider text-[var(--ink)]">
                   Puntuación Total
                 </td>
                 {match.players.map((p) => {
                   const isLeader = ranked[0]?.player.score === p.score;
+                  const isBouncing = Boolean(bouncingPlayers[p.id]);
                   return (
                     <td
                       key={p.id}
-                      className={`px-3 py-3 text-center text-xl font-black tabular-nums ${
-                        isLeader
-                          ? 'text-indigo-600 dark:text-indigo-400'
-                          : 'text-slate-900 dark:text-white'
-                      }`}
+                      className="px-3 py-3 text-center text-xl font-extrabold text-[var(--ink)] tabular-nums"
                     >
-                      {p.score}
+                      <span
+                        className={`inline-flex items-center gap-1 transition-transform duration-150 ${
+                          isBouncing ? 'scale-110' : 'scale-100'
+                        }`}
+                      >
+                        {p.score}
+                        {isLeader && (
+                          <Crown
+                            className="h-4.5 w-4.5 text-[var(--accent-ochre)]"
+                            strokeWidth={2.5}
+                          />
+                        )}
+                      </span>
                     </td>
                   );
                 })}
@@ -620,44 +681,43 @@ export function ScoreSheetView({
       {/* Confirmar fin de partida */}
       {confirmFinish && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#24211E]/60 p-4 dark:bg-[#0E1114]/75"
           onClick={() => setConfirmFinish(false)}
         >
-          <div
-            className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+          <div className="tile-card w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-display text-lg font-bold text-[var(--ink)]">
               ¿Guardar hoja y finalizar partida?
             </h3>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm font-medium text-[var(--ink-muted)]">
               El desglose por categorías quedará guardado en tu historial.
             </p>
             <div className="my-4 space-y-2">
               {ranked.map(({ player, rank, isLeader }) => (
                 <div
                   key={player.id}
-                  className={`flex items-center justify-between rounded-2xl px-3.5 py-2.5 ${
-                    isLeader
-                      ? 'bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-200'
-                      : 'bg-slate-50 dark:bg-slate-800/60'
+                  className={`flex items-center justify-between rounded-lg border-2 border-[var(--border-tile)] px-3.5 py-2.5 ${
+                    isLeader ? 'bg-[var(--accent-ochre)]/25' : 'bg-[var(--bg-secondary)]/60'
                   }`}
                 >
-                  <span className="flex items-center gap-2 text-sm font-bold">
-                    <span className="w-5 text-xs text-slate-400">{rank}.º</span>
-                    <span className="h-3 w-3 rounded-full" style={{ backgroundColor: player.color }} />
+                  <span className="flex items-center gap-2 text-sm font-bold text-[var(--ink)]">
+                    <span className="w-5 text-xs text-[var(--ink-muted)] tabular-nums">{rank}.º</span>
+                    <PlayerToken color={player.color} shape={player.tokenShape} size="sm" />
                     {player.name}
-                    {isLeader && <Crown className="h-4 w-4 text-amber-500" />}
+                    {isLeader && (
+                      <Crown className="h-4 w-4 text-[var(--accent-ochre)]" strokeWidth={2.25} />
+                    )}
                   </span>
-                  <span className="text-base font-black tabular-nums">{player.score} PV</span>
+                  <span className="text-base font-extrabold text-[var(--ink)] tabular-nums">
+                    {player.score} PV
+                  </span>
                 </div>
               ))}
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => setConfirmFinish(false)}
-                className="rounded-2xl border border-slate-200 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="tile-btn min-h-12 bg-[var(--bg-secondary)] py-2.5 text-sm font-bold text-[var(--ink)]"
               >
                 Seguir editando
               </button>
@@ -667,7 +727,7 @@ export function ScoreSheetView({
                   setConfirmFinish(false);
                   await onFinishMatch({ ...match, elapsedSeconds: elapsed });
                 }}
-                className="rounded-2xl bg-emerald-600 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
+                className="tile-btn min-h-12 bg-[var(--accent-primary)] py-2.5 text-sm font-extrabold text-[var(--accent-primary-ink)]"
               >
                 Finalizar y guardar
               </button>

@@ -60,32 +60,32 @@ export function NumericKeypadModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#24211E]/60 p-0 sm:items-center sm:p-4 dark:bg-[#0E1114]/75"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:rounded-3xl dark:border-slate-800 dark:bg-slate-900"
+        className="tile-card w-full max-w-sm rounded-b-none p-5 sm:rounded-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">{title}</h3>
+            <h3 className="font-display text-lg font-bold text-[var(--ink)]">{title}</h3>
             {subtitle && (
-              <p className="text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
+              <p className="text-xs font-medium text-[var(--ink-muted)]">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar teclado"
-            className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            className="tile-btn-sm flex h-10 w-10 items-center justify-center bg-[var(--bg-secondary)] text-[var(--ink)]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" strokeWidth={2.25} />
           </button>
         </div>
 
         {/* Selector de modo */}
-        <div className="mb-3 grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+        <div className="tile-panel mb-3 grid grid-cols-2 gap-1.5 p-1">
           <button
             type="button"
             onClick={() => {
@@ -93,10 +93,10 @@ export function NumericKeypadModal({
               setRaw('');
               setNegative(false);
             }}
-            className={`rounded-lg py-2 text-xs font-semibold transition ${
+            className={`rounded-md py-2 text-xs font-bold transition ${
               mode === 'delta'
-                ? 'bg-white text-indigo-600 shadow-xs dark:bg-slate-700 dark:text-indigo-300'
-                : 'text-slate-600 dark:text-slate-400'
+                ? 'border-2 border-[var(--border-tile)] bg-[var(--bg-tile)] text-[var(--ink)] shadow-[0_2px_0_var(--shadow-tile)]'
+                : 'text-[var(--ink-muted)]'
             }`}
           >
             Sumar / Restar (±)
@@ -108,10 +108,10 @@ export function NumericKeypadModal({
               setRaw(String(Math.abs(currentValue)));
               setNegative(currentValue < 0);
             }}
-            className={`rounded-lg py-2 text-xs font-semibold transition ${
+            className={`rounded-md py-2 text-xs font-bold transition ${
               mode === 'set'
-                ? 'bg-white text-indigo-600 shadow-xs dark:bg-slate-700 dark:text-indigo-300'
-                : 'text-slate-600 dark:text-slate-400'
+                ? 'border-2 border-[var(--border-tile)] bg-[var(--bg-tile)] text-[var(--ink)] shadow-[0_2px_0_var(--shadow-tile)]'
+                : 'text-[var(--ink-muted)]'
             }`}
           >
             Valor exacto (=)
@@ -119,18 +119,18 @@ export function NumericKeypadModal({
         </div>
 
         {/* Pantalla de cálculo */}
-        <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-right dark:border-slate-800 dark:bg-slate-950/60">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>Actual: {currentValue}</span>
+        <div className="tile-panel mb-4 px-4 py-3 text-right">
+          <div className="flex items-center justify-between text-xs font-medium text-[var(--ink-muted)]">
+            <span className="tabular-nums">Actual: {currentValue}</span>
             <span>
               Resultado:{' '}
-              <strong className="text-slate-900 dark:text-white tabular-nums">
+              <strong className="font-extrabold text-[var(--ink)] tabular-nums">
                 {!allowNegative && previewResult < 0 ? 0 : previewResult}
               </strong>
             </span>
           </div>
-          <div className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums dark:text-white">
-            {mode === 'delta' ? (negative ? '-' : '+') : negative ? '-' : ''}
+          <div className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--ink)] tabular-nums">
+            {mode === 'delta' ? (negative ? '−' : '+') : negative ? '−' : ''}
             {raw === '' ? '0' : raw}
           </div>
         </div>
@@ -142,7 +142,7 @@ export function NumericKeypadModal({
               key={digit}
               type="button"
               onClick={() => appendDigit(digit)}
-              className="flex h-13 items-center justify-center rounded-2xl bg-slate-100 text-xl font-bold text-slate-900 transition active:scale-95 hover:bg-slate-200 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
+              className="tile-btn flex h-13 items-center justify-center bg-[var(--bg-secondary)] text-xl font-extrabold text-[var(--ink)] tabular-nums"
             >
               {digit}
             </button>
@@ -152,16 +152,16 @@ export function NumericKeypadModal({
             type="button"
             disabled={!allowNegative && mode === 'set'}
             onClick={() => setNegative((prev) => !prev)}
-            className="flex h-13 items-center justify-center rounded-2xl bg-amber-50 text-base font-bold text-amber-700 transition active:scale-95 disabled:opacity-40 dark:bg-amber-950/40 dark:text-amber-300"
+            className="tile-btn flex h-13 items-center justify-center bg-[var(--accent-ochre)] text-lg font-extrabold text-[var(--accent-ochre-ink)]"
             aria-label="Cambiar signo"
           >
-            <span className="text-lg font-extrabold">+/−</span>
+            +/−
           </button>
 
           <button
             type="button"
             onClick={() => appendDigit('0')}
-            className="flex h-13 items-center justify-center rounded-2xl bg-slate-100 text-xl font-bold text-slate-900 transition active:scale-95 hover:bg-slate-200 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
+            className="tile-btn flex h-13 items-center justify-center bg-[var(--bg-secondary)] text-xl font-extrabold text-[var(--ink)] tabular-nums"
           >
             0
           </button>
@@ -170,29 +170,29 @@ export function NumericKeypadModal({
             type="button"
             onClick={handleBackspace}
             aria-label="Borrar dígito"
-            className="flex h-13 items-center justify-center rounded-2xl bg-slate-100 text-slate-700 transition active:scale-95 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+            className="tile-btn flex h-13 items-center justify-center bg-[var(--bg-secondary)] text-[var(--ink)]"
           >
-            <Delete className="h-5 w-5" />
+            <Delete className="h-5 w-5" strokeWidth={2.25} />
           </button>
         </div>
 
-        <div className="mt-3 grid grid-cols-2 gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={() => {
               setRaw('');
               setNegative(false);
             }}
-            className="h-12 rounded-2xl border border-slate-200 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="tile-btn h-12 bg-[var(--bg-tile)] text-sm font-bold text-[var(--ink)]"
           >
             Limpiar
           </button>
           <button
             type="button"
             onClick={handleConfirm}
-            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-indigo-600 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition active:scale-98 hover:bg-indigo-700"
+            className="tile-btn flex h-12 items-center justify-center gap-2 bg-[var(--accent-primary)] text-sm font-extrabold text-[var(--accent-primary-ink)]"
           >
-            <Check className="h-4 w-4" />
+            <Check className="h-4 w-4" strokeWidth={2.25} />
             Aplicar
           </button>
         </div>

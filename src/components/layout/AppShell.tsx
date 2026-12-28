@@ -3,12 +3,14 @@ import {
   Dices,
   History,
   LayoutGrid,
+  Lightbulb,
   Moon,
   Play,
   Settings,
   Sun,
-  SunMedium,
   Trophy,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import type { Match, ThemePreference } from '../../types/models';
 
@@ -22,8 +24,10 @@ interface AppShellProps {
   isDark: boolean;
   wakeLockActive: boolean;
   keepScreenAwake: boolean;
+  soundEnabled: boolean;
   onCycleTheme: () => void;
   onToggleWakeLock: () => void;
+  onToggleSound: () => void;
   bannerSlot?: ReactNode;
   children: ReactNode;
 }
@@ -44,8 +48,10 @@ export function AppShell({
   isDark,
   wakeLockActive,
   keepScreenAwake,
+  soundEnabled,
   onCycleTheme,
   onToggleWakeLock,
+  onToggleSound,
   bannerSlot,
   children,
 }: AppShellProps) {
@@ -53,22 +59,29 @@ export function AppShell({
     theme === 'system' ? 'Tema: Sistema' : theme === 'dark' ? 'Tema: Oscuro' : 'Tema: Claro';
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#090d16] dark:text-slate-100 md:flex">
-      {/* Barra lateral en escritorio */}
-      <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r md:border-slate-200 md:bg-white md:dark:border-slate-800/80 md:dark:bg-slate-900/70">
-        <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-          <img src="/icon.svg" alt="MiContador" className="h-9 w-9 rounded-xl shadow-xs" />
+    <div className="min-h-screen bg-[var(--bg-table)] text-[var(--ink)] md:flex">
+      {/* Textura de cartón/papel troquelado 100% offline */}
+      <div className="paper-grain-overlay" aria-hidden="true" />
+
+      {/* Barra lateral izquierda fija en escritorio */}
+      <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r-2 md:border-[var(--border-tile)] md:bg-[var(--bg-tile)]">
+        <div className="flex items-center gap-3 border-b-2 border-dashed border-[var(--border-tile)]/35 px-5 py-4">
+          <img
+            src="/icon.svg"
+            alt="MiContador"
+            className="h-10 w-10 rounded-lg border-2 border-[var(--border-tile)] shadow-[0_2px_0_var(--shadow-tile)]"
+          />
           <div className="min-w-0">
-            <h1 className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="font-display text-lg font-bold tracking-tight text-[var(--ink)]">
               MiContador
             </h1>
-            <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Juegos de mesa y cartas
+            <p className="truncate text-[11px] font-semibold text-[var(--ink-muted)]">
+              Losetas y marcadores
             </p>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 p-3" aria-label="Navegación principal">
+        <nav className="flex-1 space-y-2 p-3" aria-label="Navegación principal">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -77,21 +90,19 @@ export function AppShell({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition ${
+                className={`flex w-full items-center justify-between px-3.5 py-2.5 text-sm font-bold transition ${
                   active
-                    ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20'
-                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80'
+                    ? 'tile-btn bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]'
+                    : 'rounded-lg border-2 border-transparent text-[var(--ink-muted)] hover:border-[var(--border-tile)]/40 hover:bg-[var(--bg-secondary)] hover:text-[var(--ink)]'
                 }`}
               >
                 <span className="flex items-center gap-3">
-                  <Icon className="h-4.5 w-4.5" />
+                  <Icon className="h-4.5 w-4.5" strokeWidth={2.25} />
                   {item.label}
                 </span>
                 {item.id === 'match' && activeMatch && (
                   <span
-                    className={`h-2.5 w-2.5 rounded-full ${
-                      active ? 'bg-emerald-300' : 'bg-emerald-500'
-                    }`}
+                    className="h-2.5 w-2.5 rounded-full border border-[var(--border-tile)] bg-[var(--accent-ochre)]"
                     title="Partida en curso"
                   />
                 )}
@@ -100,30 +111,54 @@ export function AppShell({
           })}
         </nav>
 
-        <div className="space-y-2 border-t border-slate-200 p-3 dark:border-slate-800">
+        <div className="space-y-2 border-t-2 border-dashed border-[var(--border-tile)]/35 p-3">
           <button
             type="button"
             onClick={onToggleWakeLock}
-            className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition ${
+            className={`tile-btn-sm flex w-full items-center justify-between px-3 py-2 text-xs font-bold ${
               keepScreenAwake
-                ? 'bg-amber-50 text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-800/60'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                ? 'bg-[var(--accent-ochre)] text-[var(--accent-ochre-ink)]'
+                : 'bg-[var(--bg-secondary)] text-[var(--ink)]'
             }`}
           >
             <span className="flex items-center gap-2">
-              <SunMedium className="h-4 w-4" />
-              Pantalla encendida
+              <Lightbulb className="h-4 w-4" strokeWidth={2.25} />
+              Pantalla activa
             </span>
-            <span>{keepScreenAwake ? (wakeLockActive ? 'Activa' : 'Espera') : 'Off'}</span>
+            <span>{keepScreenAwake ? (wakeLockActive ? 'On' : 'Espera') : 'Off'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleSound}
+            className={`tile-btn-sm flex w-full items-center justify-between px-3 py-2 text-xs font-bold ${
+              soundEnabled
+                ? 'bg-[var(--bg-secondary)] text-[var(--ink)]'
+                : 'bg-[var(--bg-table)] text-[var(--ink-muted)]'
+            }`}
+          >
+            <span className="flex items-center gap-2">
+              {soundEnabled ? (
+                <Volume2 className="h-4 w-4 text-[var(--accent-primary)]" strokeWidth={2.25} />
+              ) : (
+                <VolumeX className="h-4 w-4" strokeWidth={2.25} />
+              )}
+              Sonido madera
+            </span>
+            <span>{soundEnabled ? 'On' : 'Off'}</span>
           </button>
 
           <button
             type="button"
             onClick={onCycleTheme}
-            className="flex w-full items-center justify-between rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-200/70 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="tile-btn-sm flex w-full items-center justify-between bg-[var(--bg-secondary)] px-3 py-2 text-xs font-bold text-[var(--ink)]"
           >
             <span className="flex items-center gap-2">
-              {isDark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+              {isDark ? (
+                <Moon className="h-4 w-4" strokeWidth={2.25} />
+              ) : (
+                <Sun className="h-4 w-4" strokeWidth={2.25} />
+              )}
               {themeLabel}
             </span>
           </button>
@@ -133,43 +168,72 @@ export function AppShell({
       {/* Contenedor principal */}
       <div className="flex min-h-screen flex-1 flex-col min-w-0">
         {/* Cabecera móvil */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 py-2.5 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/90 md:hidden">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <img src="/icon.svg" alt="MiContador" className="h-8 w-8 rounded-xl shrink-0" />
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b-2 border-[var(--border-tile)] bg-[var(--bg-tile)] px-3.5 py-2 md:hidden">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <img
+              src="/icon.svg"
+              alt="MiContador"
+              className="h-9 w-9 shrink-0 rounded-lg border-2 border-[var(--border-tile)] shadow-[0_2px_0_var(--shadow-tile)]"
+            />
             <div className="min-w-0">
-              <span className="block truncate text-sm font-extrabold text-slate-900 dark:text-white">
+              <span className="font-display block truncate text-sm font-bold text-[var(--ink)]">
                 {activeMatch && activeTab === 'match' ? activeMatch.title : 'MiContador'}
               </span>
-              {activeMatch && (
-                <span className="block truncate text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                  En juego · {activeMatch.players.length} jugadores
+              {activeMatch ? (
+                <span className="block truncate text-[11px] font-bold text-[var(--accent-primary)]">
+                  En juego · {activeMatch.players.length} jug.
+                </span>
+              ) : (
+                <span className="block truncate text-[11px] font-medium text-[var(--ink-muted)]">
+                  Mesa de puntuaciones
                 </span>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onToggleSound}
+              aria-label={soundEnabled ? 'Silenciar sonido de madera' : 'Activar sonido de madera'}
+              title={soundEnabled ? 'Sonido activado' : 'Sonido desactivado'}
+              className={`tile-btn-sm flex h-11 w-11 items-center justify-center ${
+                soundEnabled
+                  ? 'bg-[var(--bg-secondary)] text-[var(--accent-primary)]'
+                  : 'bg-[var(--bg-table)] text-[var(--ink-muted)]'
+              }`}
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-4.5 w-4.5" strokeWidth={2.25} />
+              ) : (
+                <VolumeX className="h-4.5 w-4.5" strokeWidth={2.25} />
+              )}
+            </button>
             <button
               type="button"
               onClick={onToggleWakeLock}
               aria-label="Mantener pantalla encendida"
               title="Mantener pantalla encendida"
-              className={`rounded-xl p-2 transition ${
+              className={`tile-btn-sm flex h-11 w-11 items-center justify-center ${
                 keepScreenAwake
-                  ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
-                  : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
+                  ? 'bg-[var(--accent-ochre)] text-[var(--accent-ochre-ink)]'
+                  : 'bg-[var(--bg-secondary)] text-[var(--ink)]'
               }`}
             >
-              <SunMedium className="h-4.5 w-4.5" />
+              <Lightbulb className="h-4.5 w-4.5" strokeWidth={2.25} />
             </button>
             <button
               type="button"
               onClick={onCycleTheme}
               aria-label={themeLabel}
               title={themeLabel}
-              className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+              className="tile-btn-sm flex h-11 w-11 items-center justify-center bg-[var(--bg-secondary)] text-[var(--ink)]"
             >
-              {isDark ? <Moon className="h-4.5 w-4.5" /> : <Sun className="h-4.5 w-4.5" />}
+              {isDark ? (
+                <Moon className="h-4.5 w-4.5" strokeWidth={2.25} />
+              ) : (
+                <Sun className="h-4.5 w-4.5" strokeWidth={2.25} />
+              )}
             </button>
           </div>
         </header>
@@ -180,12 +244,12 @@ export function AppShell({
         </main>
       </div>
 
-      {/* Navegación inferior en móvil */}
+      {/* Navegación inferior fija estilo pestañas troqueladas en móvil */}
       <nav
         aria-label="Navegación móvil"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-[var(--border-tile)] bg-[var(--bg-tile)] px-1.5 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] md:hidden"
       >
-        <div className="grid grid-cols-5">
+        <div className="grid grid-cols-5 gap-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -194,16 +258,16 @@ export function AppShell({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-semibold transition ${
+                className={`relative flex min-h-[50px] flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-[11px] font-bold transition ${
                   active
-                    ? 'text-indigo-600 dark:text-indigo-400'
-                    : 'text-slate-500 dark:text-slate-400'
+                    ? 'border-2 border-[var(--border-tile)] bg-[var(--accent-primary)] text-[var(--accent-primary-ink)] shadow-[0_2px_0_var(--shadow-tile)]'
+                    : 'border-2 border-transparent text-[var(--ink-muted)]'
                 }`}
               >
-                <Icon className={`h-5 w-5 ${active ? 'scale-105' : ''}`} />
+                <Icon className="h-4.5 w-4.5" strokeWidth={2.25} />
                 <span>{item.label}</span>
                 {item.id === 'match' && activeMatch && (
-                  <span className="absolute top-2 right-1/4 h-2 w-2 rounded-full bg-emerald-500" />
+                  <span className="absolute top-1.5 right-2 h-2.5 w-2.5 rounded-full border border-[var(--border-tile)] bg-[var(--accent-ochre)]" />
                 )}
               </button>
             );

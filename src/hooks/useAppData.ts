@@ -51,13 +51,19 @@ export function useAppData() {
   }, [reload]);
 
   const upsertPlayer = useCallback(
-    async (input: { id?: string; name: string; color: string }): Promise<PlayerProfile> => {
+    async (input: {
+      id?: string;
+      name: string;
+      color: string;
+      tokenShape?: PlayerProfile['tokenShape'];
+    }): Promise<PlayerProfile> => {
       const now = new Date().toISOString();
       const existing = input.id ? players.find((p) => p.id === input.id) : undefined;
       const profile: PlayerProfile = {
         id: existing?.id ?? createId('ply'),
         name: input.name.trim(),
         color: input.color,
+        tokenShape: input.tokenShape ?? existing?.tokenShape ?? 'meeple',
         createdAt: existing?.createdAt ?? now,
         updatedAt: now,
       };

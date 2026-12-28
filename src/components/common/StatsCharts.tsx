@@ -1,5 +1,6 @@
-import type { Match } from '../../types/models';
 import { getMatchCumulativeSeries } from '../../lib/scoring';
+import type { Match, PlayerTokenShape } from '../../types/models';
+import { PlayerToken } from './PlayerToken';
 
 interface RoundEvolutionChartProps {
   match: Match;
@@ -32,8 +33,13 @@ export function RoundEvolutionChart({ match }: RoundEvolutionChartProps) {
 
   return (
     <div className="space-y-3">
-      <div className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/40">
-        <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" role="img" aria-label="Gráfica de evolución por rondas">
+      <div className="tile-panel w-full overflow-hidden p-3">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="h-auto w-full"
+          role="img"
+          aria-label="Gráfica de evolución por rondas"
+        >
           {yTicks.map((tick, idx) => {
             const y = yFor(tick);
             return (
@@ -43,15 +49,17 @@ export function RoundEvolutionChart({ match }: RoundEvolutionChartProps) {
                   y1={y}
                   x2={width - padRight}
                   y2={y}
-                  stroke="currentColor"
-                  className="text-slate-200 dark:text-slate-800"
-                  strokeDasharray="4 4"
+                  stroke="var(--border-tile)"
+                  strokeOpacity={0.28}
+                  strokeDasharray="5 5"
+                  strokeWidth={1.5}
                 />
                 <text
                   x={padLeft - 8}
                   y={y + 4}
                   textAnchor="end"
-                  className="fill-slate-500 text-[11px] tabular-nums dark:fill-slate-400"
+                  fill="var(--ink-muted)"
+                  className="text-[11px] font-bold tabular-nums"
                 >
                   {tick}
                 </text>
@@ -65,7 +73,8 @@ export function RoundEvolutionChart({ match }: RoundEvolutionChartProps) {
               x={xFor(idx)}
               y={height - 8}
               textAnchor="middle"
-              className="fill-slate-500 text-[11px] tabular-nums dark:fill-slate-400"
+              fill="var(--ink-muted)"
+              className="text-[11px] font-bold tabular-nums"
             >
               {idx === 0 ? 'Ini' : `R${idx}`}
             </text>
@@ -80,7 +89,7 @@ export function RoundEvolutionChart({ match }: RoundEvolutionChartProps) {
                 <polyline
                   fill="none"
                   stroke={s.color}
-                  strokeWidth="3"
+                  strokeWidth="3.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   points={pointsAttr}
@@ -90,10 +99,10 @@ export function RoundEvolutionChart({ match }: RoundEvolutionChartProps) {
                     key={idx}
                     cx={xFor(idx)}
                     cy={yFor(val)}
-                    r="4"
+                    r="4.5"
                     fill={s.color}
-                    stroke="#ffffff"
-                    strokeWidth="1.5"
+                    stroke="#24211E"
+                    strokeWidth="2"
                   />
                 ))}
               </g>
@@ -103,15 +112,18 @@ export function RoundEvolutionChart({ match }: RoundEvolutionChartProps) {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {series.map((s) => (
-          <span
-            key={s.playerId}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-          >
-            <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: s.color }} />
-            {s.name} ({s.points[s.points.length - 1]})
-          </span>
-        ))}
+        {series.map((s) => {
+          const mp = match.players.find((p) => p.id === s.playerId);
+          return (
+            <span
+              key={s.playerId}
+              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[var(--border-tile)] bg-[var(--bg-tile)] px-2.5 py-1 text-xs font-bold text-[var(--ink)] tabular-nums"
+            >
+              <PlayerToken color={s.color} shape={mp?.tokenShape} size="xs" />
+              {s.name} ({s.points[s.points.length - 1]})
+            </span>
+          );
+        })}
       </div>
     </div>
   );
@@ -120,6 +132,7 @@ export function RoundEvolutionChart({ match }: RoundEvolutionChartProps) {
 export interface PlayerStatRow {
   name: string;
   color: string;
+  tokenShape?: PlayerTokenShape;
   games: number;
   wins: number;
   winRate: number;
@@ -133,21 +146,21 @@ export function WinRateBarChart({ rows }: { rows: PlayerStatRow[] }) {
   return (
     <div className="space-y-3">
       {rows.map((row) => (
-        <div key={row.name} className="space-y-1">
-          <div className="flex items-center justify-between text-xs sm:text-sm">
-            <span className="flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-100">
-              <span className="h-3 w-3 rounded-full shrink-0" style={{ backgroundColor: row.color }} />
+        <div key={row.name} className="space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <span className="flex items-center gap-2 font-bold text-[var(--ink)]">
+              <PlayerToken color={row.color} shape={row.tokenShape} size="xs" />
               <span className="truncate">{row.name}</span>
             </span>
-            <span className="text-slate-500 tabular-nums dark:text-slate-400">
+            <span className="font-medium text-[var(--ink-muted)] tabular-nums">
               {row.wins}/{row.games} victorias ({row.winRate}%) · Récord: {row.bestScore}
             </span>
           </div>
-          <div className="h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+          <div className="h-4 w-full overflow-hidden rounded-lg border-2 border-[var(--border-tile)] bg-[var(--bg-secondary)]">
             <div
-              className="h-full rounded-full transition-all duration-500"
+              className="h-full border-r-2 border-[var(--border-tile)] transition-all duration-500"
               style={{
-                width: `${Math.max(4, row.winRate)}%`,
+                width: `${Math.max(5, row.winRate)}%`,
                 backgroundColor: row.color,
               }}
             />

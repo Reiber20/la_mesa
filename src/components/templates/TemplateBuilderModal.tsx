@@ -79,7 +79,7 @@ export function TemplateBuilderModal({
   const [minPlayers, setMinPlayers] = useState(2);
   const [maxPlayers, setMaxPlayers] = useState(6);
   const [targetScore, setTargetScore] = useState('');
-  const [accentColor, setAccentColor] = useState(PLAYER_COLORS[0].hex);
+  const [accentColor, setAccentColor] = useState(PLAYER_COLORS[2].hex);
   const [categories, setCategories] = useState<DraftCategory[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -120,7 +120,7 @@ export function TemplateBuilderModal({
       setMinPlayers(2);
       setMaxPlayers(6);
       setTargetScore('');
-      setAccentColor(PLAYER_COLORS[0].hex);
+      setAccentColor(PLAYER_COLORS[2].hex);
       setCategories([
         {
           id: createId('cat'),
@@ -266,19 +266,19 @@ export function TemplateBuilderModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-xs sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#24211E]/60 p-3 sm:p-5 dark:bg-[#0E1114]/75"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+        className="tile-card flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+        <div className="flex items-center justify-between border-b-2 border-[var(--border-tile)] bg-[var(--bg-secondary)] px-5 py-4">
           <div>
-            <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+            <h3 className="font-display text-lg font-bold text-[var(--ink)]">
               {editingTemplate?.isCustom ? 'Editar plantilla' : 'Nueva plantilla de juego'}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-[var(--ink-muted)]">
               Define categorías, multiplicadores y penalizaciones para tu juego favorito.
             </p>
           </div>
@@ -286,29 +286,29 @@ export function TemplateBuilderModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar creador"
-            className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="tile-btn-sm flex h-10 w-10 items-center justify-center bg-[var(--bg-tile)] text-[var(--ink)]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" strokeWidth={2.25} />
           </button>
         </div>
 
         <div className="flex-1 space-y-5 overflow-y-auto p-5">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-extrabold text-[var(--ink-muted)]">
                 Nombre del juego
               </label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Ej. Sushi Go!, Azul, Scythe..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                placeholder="Ej. Sushi Go!, Azul, Scout..."
+                className="tile-input w-full px-3 py-2 text-sm font-bold"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-extrabold text-[var(--ink-muted)]">
                 Color identificativo
               </label>
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
@@ -317,10 +317,10 @@ export function TemplateBuilderModal({
                     key={c.hex}
                     type="button"
                     onClick={() => setAccentColor(c.hex)}
-                    className={`h-6 w-6 rounded-full transition ${
+                    className={`h-7 w-7 rounded-md border-2 border-[var(--border-tile)] transition ${
                       accentColor === c.hex
-                        ? 'scale-110 ring-2 ring-slate-900 ring-offset-2 dark:ring-white dark:ring-offset-slate-900'
-                        : 'opacity-80 hover:opacity-100'
+                        ? 'scale-110 shadow-[0_2px_0_var(--shadow-tile)] ring-2 ring-[var(--accent-ochre)]'
+                        : 'opacity-85 hover:opacity-100'
                     }`}
                     style={{ backgroundColor: c.hex }}
                     aria-label={c.name}
@@ -331,7 +331,7 @@ export function TemplateBuilderModal({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-extrabold text-[var(--ink-muted)]">
               Descripción breve (opcional)
             </label>
             <input
@@ -339,19 +339,19 @@ export function TemplateBuilderModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Ej. Hoja con cálculo de monedas, objetivos y penalizaciones"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="tile-input w-full px-3 py-2 text-sm font-medium"
             />
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-extrabold text-[var(--ink-muted)]">
                 Tipo de hoja
               </label>
               <select
                 value={mode}
                 onChange={(e) => setMode(e.target.value as 'sheet' | 'rounds')}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="tile-input w-full px-3 py-2 text-sm font-bold"
               >
                 <option value="sheet">Por categorías</option>
                 <option value="rounds">Por rondas</option>
@@ -359,13 +359,13 @@ export function TemplateBuilderModal({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-extrabold text-[var(--ink-muted)]">
                 Condición de victoria
               </label>
               <select
                 value={winCondition}
                 onChange={(e) => setWinCondition(e.target.value as WinCondition)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="tile-input w-full px-3 py-2 text-sm font-bold"
               >
                 <option value="highest">Mayor puntuación</option>
                 <option value="lowest">Menor puntuación</option>
@@ -374,7 +374,7 @@ export function TemplateBuilderModal({
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-extrabold text-[var(--ink-muted)]">
                   Mín. jug.
                 </label>
                 <input
@@ -383,11 +383,11 @@ export function TemplateBuilderModal({
                   max={12}
                   value={minPlayers}
                   onChange={(e) => setMinPlayers(Number(e.target.value) || 1)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="tile-input w-full px-3 py-2 text-sm font-bold tabular-nums"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-extrabold text-[var(--ink-muted)]">
                   Máx. jug.
                 </label>
                 <input
@@ -396,7 +396,7 @@ export function TemplateBuilderModal({
                   max={12}
                   value={maxPlayers}
                   onChange={(e) => setMaxPlayers(Number(e.target.value) || 6)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="tile-input w-full px-3 py-2 text-sm font-bold tabular-nums"
                 />
               </div>
             </div>
@@ -404,7 +404,7 @@ export function TemplateBuilderModal({
 
           {mode === 'rounds' ? (
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-extrabold text-[var(--ink-muted)]">
                 Meta de puntos para aviso (opcional)
               </label>
               <input
@@ -412,31 +412,28 @@ export function TemplateBuilderModal({
                 value={targetScore}
                 onChange={(e) => setTargetScore(e.target.value)}
                 placeholder="Ej. 100"
-                className="w-40 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm tabular-nums dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="tile-input w-40 px-3 py-2 text-sm font-bold tabular-nums"
               />
             </div>
           ) : (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                <h4 className="font-display text-sm font-bold text-[var(--ink)]">
                   Categorías de puntuación ({categories.length})
                 </h4>
                 <button
                   type="button"
                   onClick={addCategory}
-                  className="inline-flex items-center gap-1 rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
+                  className="tile-btn-sm inline-flex items-center gap-1 bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-extrabold text-[var(--accent-primary-ink)]"
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus className="h-3.5 w-3.5" strokeWidth={2.25} />
                   Añadir categoría
                 </button>
               </div>
 
               <div className="space-y-2.5">
                 {categories.map((cat, idx) => (
-                  <div
-                    key={cat.id}
-                    className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/40"
-                  >
+                  <div key={cat.id} className="tile-panel p-3">
                     <div className="grid gap-2 sm:grid-cols-12">
                       <div className="sm:col-span-5">
                         <input
@@ -450,7 +447,7 @@ export function TemplateBuilderModal({
                             )
                           }
                           placeholder="Nombre (ej. Monedas, Objetivos...)"
-                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                          className="tile-input w-full bg-[var(--bg-tile)] px-3 py-2 text-xs font-bold"
                         />
                       </div>
 
@@ -466,7 +463,7 @@ export function TemplateBuilderModal({
                             )
                           }
                           placeholder="Grupo (ej. Cartas)"
-                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                          className="tile-input w-full bg-[var(--bg-tile)] px-3 py-2 text-xs font-medium"
                         />
                       </div>
 
@@ -485,7 +482,7 @@ export function TemplateBuilderModal({
                               ),
                             )
                           }
-                          className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                          className="tile-input w-full bg-[var(--bg-tile)] px-2.5 py-2 text-xs font-bold"
                         >
                           <option value="direct">Puntos directos</option>
                           <option value="multiplier">Multiplicador (× N)</option>
@@ -495,10 +492,10 @@ export function TemplateBuilderModal({
                       </div>
                     </div>
 
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--ink)]">
                         {cat.ruleKind === 'direct' && (
-                          <label className="inline-flex cursor-pointer items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                          <label className="inline-flex cursor-pointer items-center gap-1.5">
                             <input
                               type="checkbox"
                               checked={cat.allowNegative}
@@ -511,14 +508,14 @@ export function TemplateBuilderModal({
                                   ),
                                 )
                               }
-                              className="rounded accent-indigo-600"
+                              className="rounded accent-[var(--accent-primary)]"
                             />
                             Admite puntos negativos
                           </label>
                         )}
 
                         {(cat.ruleKind === 'multiplier' || cat.ruleKind === 'penalty') && (
-                          <label className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                          <label className="inline-flex items-center gap-1.5">
                             <span>{cat.ruleKind === 'penalty' ? 'Restar' : 'Multiplicar por'}</span>
                             <input
                               type="number"
@@ -533,14 +530,14 @@ export function TemplateBuilderModal({
                                   ),
                                 )
                               }
-                              className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-center font-bold tabular-nums dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                              className="tile-input w-16 bg-[var(--bg-tile)] px-2 py-1 text-center font-bold tabular-nums"
                             />
                             <span>PV por unidad</span>
                           </label>
                         )}
 
                         {cat.ruleKind === 'per_n' && (
-                          <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                          <div className="flex items-center gap-1.5">
                             <span>Cada</span>
                             <input
                               type="number"
@@ -555,7 +552,7 @@ export function TemplateBuilderModal({
                                   ),
                                 )
                               }
-                              className="w-14 rounded-lg border border-slate-200 bg-white px-2 py-1 text-center font-bold tabular-nums dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                              className="tile-input w-14 bg-[var(--bg-tile)] px-2 py-1 text-center font-bold tabular-nums"
                             />
                             <span>unidades =</span>
                             <input
@@ -570,7 +567,7 @@ export function TemplateBuilderModal({
                                   ),
                                 )
                               }
-                              className="w-14 rounded-lg border border-slate-200 bg-white px-2 py-1 text-center font-bold tabular-nums dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                              className="tile-input w-14 bg-[var(--bg-tile)] px-2 py-1 text-center font-bold tabular-nums"
                             />
                             <span>PV</span>
                           </div>
@@ -583,18 +580,18 @@ export function TemplateBuilderModal({
                           disabled={idx === 0}
                           onClick={() => moveCategory(idx, -1)}
                           aria-label="Subir categoría"
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200 disabled:opacity-30 dark:hover:bg-slate-800"
+                          className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--bg-tile)] disabled:opacity-30"
                         >
-                          <ArrowUp className="h-3.5 w-3.5" />
+                          <ArrowUp className="h-3.5 w-3.5" strokeWidth={2.25} />
                         </button>
                         <button
                           type="button"
                           disabled={idx === categories.length - 1}
                           onClick={() => moveCategory(idx, 1)}
                           aria-label="Bajar categoría"
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200 disabled:opacity-30 dark:hover:bg-slate-800"
+                          className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--bg-tile)] disabled:opacity-30"
                         >
-                          <ArrowDown className="h-3.5 w-3.5" />
+                          <ArrowDown className="h-3.5 w-3.5" strokeWidth={2.25} />
                         </button>
                         <button
                           type="button"
@@ -603,9 +600,9 @@ export function TemplateBuilderModal({
                             setCategories((prev) => prev.filter((item) => item.id !== cat.id))
                           }
                           aria-label="Eliminar categoría"
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30 dark:hover:bg-rose-950/40"
+                          className="rounded-lg p-1.5 text-[var(--accent-warm)] hover:bg-[var(--bg-tile)] disabled:opacity-30"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} />
                         </button>
                       </div>
                     </div>
@@ -616,26 +613,26 @@ export function TemplateBuilderModal({
           )}
 
           {error && (
-            <p className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
+            <p className="rounded-lg border-2 border-[var(--border-tile)] bg-[var(--accent-warm)]/20 px-3 py-2 text-xs font-bold text-[var(--ink)]">
               {error}
             </p>
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-slate-200 px-5 py-4 dark:border-slate-800">
+        <div className="flex items-center justify-end gap-2.5 border-t-2 border-[var(--border-tile)] bg-[var(--bg-secondary)] px-5 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="tile-btn min-h-11 bg-[var(--bg-tile)] px-4 py-2 text-sm font-bold text-[var(--ink)]"
           >
             Cancelar
           </button>
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 px-5 py-2 text-sm font-bold text-white shadow-sm hover:bg-indigo-700"
+            className="tile-btn inline-flex min-h-11 items-center gap-2 bg-[var(--accent-primary)] px-5 py-2 text-sm font-extrabold text-[var(--accent-primary-ink)]"
           >
-            <Save className="h-4 w-4" />
+            <Save className="h-4 w-4" strokeWidth={2.25} />
             Guardar plantilla
           </button>
         </div>
