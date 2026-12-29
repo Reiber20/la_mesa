@@ -23,6 +23,7 @@ import {
   type PlayerProfile,
 } from '../../types/models';
 import { PlayerToken } from '../common/PlayerToken';
+import { ChessClockPanel } from './ChessClockPanel';
 
 interface TableToolsViewProps {
   activeMatch: Match | null;
@@ -37,6 +38,7 @@ export function TableToolsView({
   players,
   soundEnabled,
 }: TableToolsViewProps) {
+  const [toolFilter, setToolFilter] = useState<'all' | 'chess' | 'table'>('all');
   // 1. Selector de jugador inicial
   const [sourceMode, setSourceMode] = useState<'auto' | 'custom'>(
     activeMatch || players.length >= 2 ? 'auto' : 'custom',
@@ -179,16 +181,42 @@ export function TableToolsView({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink)]">
-          Herramientas de mesa
-        </h2>
-        <p className="text-sm font-medium text-[var(--ink-muted)]">
-          Todo lo necesario para la mesa: sorteo de inicio, dados de madera y reloj de turno.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink)]">
+            Herramientas de mesa
+          </h2>
+          <p className="text-sm font-medium text-[var(--ink-muted)]">
+            Sorteo de inicio, dados de madera, control de turno y reloj de ajedrez.
+          </p>
+        </div>
+
+        <div className="tile-panel inline-grid grid-cols-3 gap-1 p-1">
+          {(
+            [
+              { id: 'all', label: 'Todas' },
+              { id: 'chess', label: 'Ajedrez' },
+              { id: 'table', label: 'Dados y turno' },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setToolFilter(tab.id)}
+              className={`rounded-md px-3 py-1.5 text-xs font-bold transition ${
+                toolFilter === tab.id
+                  ? 'border border-[var(--border-tile)] bg-[var(--accent-primary)] text-[var(--accent-primary-ink)] shadow-[0_1px_0_var(--shadow-tile)]'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      {(toolFilter === 'all' || toolFilter === 'table') && (
+        <div className="grid gap-5 lg:grid-cols-3">
         {/* 1. Selector de jugador inicial */}
         <section className="tile-card flex flex-col justify-between p-5">
           <div>
@@ -537,7 +565,12 @@ export function TableToolsView({
             </button>
           </div>
         </section>
-      </div>
+        </div>
+      )}
+
+      {(toolFilter === 'all' || toolFilter === 'chess') && (
+        <ChessClockPanel soundEnabled={soundEnabled} />
+      )}
     </div>
   );
 }

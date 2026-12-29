@@ -31,7 +31,7 @@ export function PwaBanner({
         <div className="tile-card flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-tile)] px-4 py-2.5 text-sm text-[var(--ink)]">
           <div className="flex items-center gap-2 font-bold">
             <RefreshCw className="h-4 w-4 text-[var(--accent-primary)]" strokeWidth={2.25} />
-            <span>Hay una nueva versión disponible de MiContador.</span>
+            <span>Hay una nueva versión disponible de La Mesa.</span>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -75,7 +75,7 @@ export function PwaBanner({
             </div>
             <div>
               <p className="font-display text-sm font-bold text-[var(--ink)]">
-                Instalar MiContador
+                Instalar La Mesa
               </p>
               <p className="text-xs font-medium text-[var(--ink-muted)]">
                 Úsala en pantalla completa y sin internet en tu móvil o PC.

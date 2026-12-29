@@ -10,7 +10,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: [
-        'icon.svg',
+        'logo.png',
+        'favicon-32x32.png',
         'apple-touch-icon.png',
         'pwa-192x192.png',
         'pwa-512x512.png',
@@ -18,25 +19,19 @@ export default defineConfig({
       ],
       manifest: {
         id: '/',
-        name: 'MiContador — Marcador de Juegos de Mesa',
-        short_name: 'MiContador',
+        name: 'La Mesa — Marcador de Juegos de Mesa',
+        short_name: 'La Mesa',
         description:
-          'Aplicación offline para llevar puntuaciones, hojas dedicadas y herramientas de mesa en juegos de mesa y cartas.',
+          'Aplicación offline para llevar puntuaciones, hojas dedicadas, reloj de ajedrez y herramientas de mesa.',
         lang: 'es',
         start_url: '/',
         scope: '/',
         display: 'standalone',
         orientation: 'any',
-        theme_color: '#4f46e5',
-        background_color: '#0f172a',
+        theme_color: '#2E6F65',
+        background_color: '#F4EFE6',
         categories: ['games', 'utilities'],
         icons: [
-          {
-            src: 'icon.svg',
-            sizes: 'any',
-            type: 'image/svg+xml',
-            purpose: 'any',
-          },
           {
             src: 'pwa-192x192.png',
             sizes: '192x192',

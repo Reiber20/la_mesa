@@ -15,7 +15,7 @@ export function buildBackupPayload(data: {
 }): BackupPayload {
   return {
     schemaVersion: 1,
-    app: 'MiContador',
+    app: 'La Mesa',
     exportedAt: new Date().toISOString(),
     players: data.players,
     matches: data.matches,
@@ -26,7 +26,7 @@ export function buildBackupPayload(data: {
 
 export function downloadBackupJson(payload: BackupPayload): void {
   const datePart = new Date().toISOString().slice(0, 10);
-  const filename = `micontador-copia-${datePart}.json`;
+  const filename = `lamesa-copia-${datePart}.json`;
   const blob = new Blob([JSON.stringify(payload, null, 2)], {
     type: 'application/json',
   });
@@ -53,8 +53,9 @@ export function parseAndValidateBackup(rawText: string): BackupPayload {
   }
 
   const record = parsed as Record<string, unknown>;
-  if (record.app !== 'MiContador' || record.schemaVersion !== 1) {
-    throw new Error('Este archivo no corresponde a una copia de seguridad compatible de MiContador.');
+  const validApp = record.app === 'La Mesa' || record.app === 'MiContador';
+  if (!validApp || record.schemaVersion !== 1) {
+    throw new Error('Este archivo no corresponde a una copia de seguridad compatible de La Mesa.');
   }
 
   if (!Array.isArray(record.players) || !Array.isArray(record.matches) || !Array.isArray(record.customTemplates)) {
@@ -68,7 +69,7 @@ export function parseAndValidateBackup(rawText: string): BackupPayload {
 
   return {
     schemaVersion: 1,
-    app: 'MiContador',
+    app: 'La Mesa',
     exportedAt: typeof record.exportedAt === 'string' ? record.exportedAt : new Date().toISOString(),
     players: record.players as PlayerProfile[],
     matches: record.matches as Match[],

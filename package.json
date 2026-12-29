@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "MiContador — PWA offline-first para llevar puntuaciones de juegos de mesa y cartas",
+  "description": "La Mesa — PWA offline-first para llevar puntuaciones de juegos de mesa, cartas y ajedrez",
   "scripts": {
     "generate-icons": "node scripts/generate-icons.mjs",
     "dev": "npm run generate-icons && vite",

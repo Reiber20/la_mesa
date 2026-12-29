@@ -99,7 +99,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
 
 export interface BackupPayload {
   schemaVersion: 1;
-  app: 'MiContador';
+  app: 'La Mesa' | 'MiContador';
   exportedAt: string;
   players: PlayerProfile[];
   matches: Match[];

@@ -67,13 +67,13 @@ export function AppShell({
       <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r-2 md:border-[var(--border-tile)] md:bg-[var(--bg-tile)]">
         <div className="flex items-center gap-3 border-b-2 border-dashed border-[var(--border-tile)]/35 px-5 py-4">
           <img
-            src="/icon.svg"
-            alt="MiContador"
-            className="h-10 w-10 rounded-lg border-2 border-[var(--border-tile)] shadow-[0_2px_0_var(--shadow-tile)]"
+            src="/logo.png"
+            alt="La Mesa"
+            className="h-11 w-11 shrink-0 object-contain"
           />
           <div className="min-w-0">
             <h1 className="font-display text-lg font-bold tracking-tight text-[var(--ink)]">
-              MiContador
+              La Mesa
             </h1>
             <p className="truncate text-[11px] font-semibold text-[var(--ink-muted)]">
               Losetas y marcadores
@@ -171,13 +171,13 @@ export function AppShell({
         <header className="sticky top-0 z-30 flex items-center justify-between border-b-2 border-[var(--border-tile)] bg-[var(--bg-tile)] px-3.5 py-2 md:hidden">
           <div className="flex min-w-0 items-center gap-2.5">
             <img
-              src="/icon.svg"
-              alt="MiContador"
-              className="h-9 w-9 shrink-0 rounded-lg border-2 border-[var(--border-tile)] shadow-[0_2px_0_var(--shadow-tile)]"
+              src="/logo.png"
+              alt="La Mesa"
+              className="h-10 w-10 shrink-0 object-contain"
             />
             <div className="min-w-0">
               <span className="font-display block truncate text-sm font-bold text-[var(--ink)]">
-                {activeMatch && activeTab === 'match' ? activeMatch.title : 'MiContador'}
+                {activeMatch && activeTab === 'match' ? activeMatch.title : 'La Mesa'}
               </span>
               {activeMatch ? (
                 <span className="block truncate text-[11px] font-bold text-[var(--accent-primary)]">

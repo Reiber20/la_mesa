@@ -109,9 +109,9 @@ export function App() {
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg-table)]">
         <div className="tile-card p-6 text-center">
           <img
-            src="/icon.svg"
-            alt="MiContador"
-            className="mx-auto h-14 w-14 animate-pulse rounded-lg border-2 border-[var(--border-tile)]"
+            src="/logo.png"
+            alt="La Mesa"
+            className="mx-auto h-16 w-16 animate-pulse object-contain"
           />
           <p className="font-display mt-3 text-sm font-bold text-[var(--ink)]">
             Preparando mesa de juego...
