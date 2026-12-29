@@ -262,7 +262,7 @@ export function MatchSetup({
     const parsedTarget =
       targetScoreText.trim() !== '' && !Number.isNaN(Number(targetScoreText))
         ? Number(targetScoreText)
-        : activeTemplate?.targetScore;
+        : undefined;
 
     const matchPlayers: MatchPlayer[] = roster.map((r) => {
       const sheetValues = activeTemplate?.mode === 'sheet' ? createEmptySheetValues(activeTemplate) : {};
@@ -613,11 +613,37 @@ export function MatchSetup({
                     ? 'Gana menor puntuación'
                     : 'Gana mayor puntuación'}
                 </span>
-                {activeTemplate.targetScore && (
-                  <span className="rounded-lg border border-[#8A5F16]/50 bg-[var(--accent-gold)]/25 px-2.5 py-1 font-bold text-[var(--ink)] tabular-nums">
-                    Meta: {activeTemplate.targetScore} pts
-                  </span>
-                )}
+              </div>
+              <div className="mt-3 border-t border-dashed border-[var(--border-tile)] pt-3">
+                <div className="flex items-center justify-between gap-3">
+                  <label
+                    htmlFor="template-target-score"
+                    className="text-xs font-extrabold uppercase tracking-wider text-[var(--ink-muted)]"
+                  >
+                    Meta de puntos (opc.)
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      id="template-target-score"
+                      type="number"
+                      value={targetScoreText}
+                      onChange={(e) => setTargetScoreText(e.target.value)}
+                      placeholder="Sin meta"
+                      className="tavern-input w-28 px-3 py-1.5 text-sm font-bold tabular-nums"
+                    />
+                    {activeTemplate.targetScore !== undefined &&
+                      targetScoreText !== String(activeTemplate.targetScore) && (
+                        <button
+                          type="button"
+                          onClick={() => setTargetScoreText(String(activeTemplate.targetScore))}
+                          className="parchment-btn px-2 py-1.5 text-[11px] font-bold tabular-nums"
+                          title="Restaurar meta por defecto"
+                        >
+                          {activeTemplate.targetScore}
+                        </button>
+                      )}
+                  </div>
+                </div>
               </div>
             </div>
           )}

@@ -614,16 +614,6 @@ export function FlexibleCounterView({
                     ))}
                   </div>
 
-                  {match.templateId === 'tpl_skyjo' && roundVal > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => applyRoundDelta(player.id, activeRoundIndex, roundVal * 2)}
-                      className="gold-btn mt-2.5 w-full py-2 text-xs font-extrabold tabular-nums"
-                    >
-                      Penalización Skyjo ×2 ({roundVal * 2})
-                    </button>
-                  )}
-
                   {match.templateId === 'tpl_flip7_venganza' && (
                     <div className="mt-2.5 grid grid-cols-4 gap-1.5">
                       <button

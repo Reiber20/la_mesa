@@ -236,7 +236,7 @@ export function TemplateBuilderModal({
             });
 
     const parsedTarget =
-      mode === 'rounds' && targetScore.trim() !== '' && !Number.isNaN(Number(targetScore))
+      targetScore.trim() !== '' && !Number.isNaN(Number(targetScore))
         ? Number(targetScore)
         : undefined;
 
@@ -402,20 +402,20 @@ export function TemplateBuilderModal({
             </div>
           </div>
 
-          {mode === 'rounds' ? (
-            <div>
-              <label className="mb-1 block text-xs font-extrabold text-[var(--ink-muted)]">
-                Meta de puntos para aviso (opcional)
-              </label>
-              <input
-                type="number"
-                value={targetScore}
-                onChange={(e) => setTargetScore(e.target.value)}
-                placeholder="Ej. 100"
-                className="tavern-input w-40 px-3 py-2 text-sm font-bold tabular-nums"
-              />
-            </div>
-          ) : (
+          <div>
+            <label className="mb-1 block text-xs font-extrabold text-[var(--ink-muted)]">
+              Meta de puntos para aviso (opcional)
+            </label>
+            <input
+              type="number"
+              value={targetScore}
+              onChange={(e) => setTargetScore(e.target.value)}
+              placeholder="Ej. 10, 100, 200..."
+              className="tavern-input w-44 px-3 py-2 text-sm font-bold tabular-nums"
+            />
+          </div>
+
+          {mode === 'sheet' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="font-display text-sm font-bold text-[var(--ink)]">
