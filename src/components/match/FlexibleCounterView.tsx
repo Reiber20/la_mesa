@@ -20,6 +20,7 @@ import {
 } from '../../lib/scoring';
 import { playWoodTap } from '../../lib/sound';
 import type { Match, ScoreAction } from '../../types/models';
+import { MatchChartsPanel } from '../common/MatchChartsPanel';
 import { NumericKeypadModal } from '../common/NumericKeypadModal';
 import { LeaderCrownBadge, PlayerToken } from '../common/PlayerToken';
 import { Flip7RoundModal } from './Flip7RoundModal';
@@ -785,6 +786,9 @@ export function FlexibleCounterView({
           </div>
         </div>
       )}
+
+      {/* Gráfica en vivo mientras la partida está en marcha */}
+      <MatchChartsPanel match={match} />
 
       {/* Modal teclado numérico */}
       <NumericKeypadModal

@@ -22,6 +22,7 @@ import {
 import { playWoodTap } from '../../lib/sound';
 import type { Match, ScoreAction } from '../../types/models';
 import type { GameTemplate, ScoringCategory } from '../../types/templates';
+import { MatchChartsPanel } from '../common/MatchChartsPanel';
 import { NumericKeypadModal } from '../common/NumericKeypadModal';
 import { LeaderCrownBadge, PlayerToken } from '../common/PlayerToken';
 
@@ -688,6 +689,9 @@ export function ScoreSheetView({
           </table>
         </div>
       </div>
+
+      {/* Gráfica en vivo mientras la partida está en marcha */}
+      <MatchChartsPanel match={match} />
 
       {/* Teclado numérico */}
       <NumericKeypadModal

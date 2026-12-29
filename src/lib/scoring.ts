@@ -150,21 +150,71 @@ export function formatShortDate(iso: string): string {
 }
 
 export function getMatchCumulativeSeries(match: Match): { playerId: string; name: string; color: string; points: number[] }[] {
-  return match.players.map((p) => {
-    const points: number[] = [match.initialScore];
-    let running = match.initialScore;
-    for (const r of p.roundScores) {
-      running += Number(r) || 0;
-      points.push(running);
+  if (match.mode === 'rounds') {
+    return match.players.map((p) => {
+      const points: number[] = [match.initialScore];
+      let running = match.initialScore;
+      for (const r of p.roundScores) {
+        running += Number(r) || 0;
+        points.push(running);
+      }
+      if (p.roundScores.length === 0) {
+        points.push(p.score);
+      }
+      return {
+        playerId: p.id,
+        name: p.name,
+        color: p.color,
+        points,
+      };
+    });
+  }
+
+  // En modo libre u hoja dedicada reconstruimos la línea temporal global con undoStack
+  if (match.undoStack.length > 0) {
+    const firstUndo = match.undoStack[0];
+    const startMap = new Map<string, number>();
+
+    // Calculamos el punto de partida antes de la primera acción registrada en undoStack
+    for (const p of match.players) {
+      let base = p.score;
+      for (let i = match.undoStack.length - 1; i >= 0; i -= 1) {
+        const act = match.undoStack[i];
+        if (act.playerId === p.id) {
+          base = act.previousScore;
+        }
+      }
+      startMap.set(p.id, base);
     }
-    if (p.roundScores.length === 0) {
-      points.push(p.score);
+    void firstUndo;
+
+    const seriesMap = new Map<string, number[]>(
+      match.players.map((p) => [p.id, [startMap.get(p.id) ?? match.initialScore]]),
+    );
+
+    for (const action of match.undoStack) {
+      for (const p of match.players) {
+        const arr = seriesMap.get(p.id)!;
+        if (action.playerId === p.id) {
+          arr.push(action.newScore);
+        } else {
+          arr.push(arr[arr.length - 1]);
+        }
+      }
     }
-    return {
+
+    return match.players.map((p) => ({
       playerId: p.id,
       name: p.name,
       color: p.color,
-      points,
-    };
-  });
+      points: seriesMap.get(p.id) ?? [match.initialScore, p.score],
+    }));
+  }
+
+  return match.players.map((p) => ({
+    playerId: p.id,
+    name: p.name,
+    color: p.color,
+    points: [match.initialScore, p.score],
+  }));
 }

@@ -19,9 +19,9 @@ import {
 } from '../../lib/scoring';
 import type { Match, PlayerProfile, PlayerTokenShape } from '../../types/models';
 import type { GameTemplate } from '../../types/templates';
+import { MatchChartsPanel } from '../common/MatchChartsPanel';
 import { LeaderCrownBadge, PlayerToken } from '../common/PlayerToken';
 import {
-  RoundEvolutionChart,
   WinRateBarChart,
   type PlayerStatRow,
 } from '../common/StatsCharts';
@@ -443,15 +443,12 @@ export function HistoryView({
                 )}
               </div>
 
-              {/* Gráfica por rondas / acciones */}
-              {detailMatch.mode !== 'sheet' && (
-                <div>
-                  <h4 className="font-display mb-2 text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-                    Evolución de puntuación por rondas
-                  </h4>
-                  <RoundEvolutionChart match={detailMatch} />
-                </div>
-              )}
+              {/* Gráficas de la partida (4 tipos) */}
+              <MatchChartsPanel
+                match={detailMatch}
+                title="Gráfica de la partida"
+                collapsible={false}
+              />
 
               {/* Desglose por categorías si es hoja dedicada */}
               {detailMatch.mode === 'sheet' && detailTemplate && (
