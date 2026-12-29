@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   CheckCircle2,
   Clock,
   Crown,
@@ -92,6 +93,10 @@ export function ScoreSheetView({
   const ranked = rankPlayers(match.players, match.winCondition);
   const activePlayer =
     match.players.find((p) => p.id === selectedPlayerId) ?? match.players[0];
+  const targetReachedPlayers =
+    match.targetScore !== undefined
+      ? match.players.filter((p) => p.score >= match.targetScore!)
+      : [];
 
   const triggerSheetFeedback = (playerId: string, pointDelta: number) => {
     hapticScore();
@@ -282,6 +287,11 @@ export function ScoreSheetView({
               <Clock className="h-3.5 w-3.5" strokeWidth={2.25} />
               {formatDuration(elapsed)}
             </span>
+            {match.targetScore !== undefined && (
+              <span className="rounded-md border border-[var(--border-tile)] bg-[var(--accent-ochre)]/30 px-2.5 py-0.5 text-xs font-bold text-[var(--ink)] tabular-nums">
+                Meta: {match.targetScore} PV
+              </span>
+            )}
           </div>
           <p className="mt-1 text-xs font-medium text-[var(--ink-muted)]">
             Hoja de puntuación impresa · {template.categories.length} categorías
@@ -319,6 +329,26 @@ export function ScoreSheetView({
           </button>
         </div>
       </div>
+
+      {/* Aviso de meta alcanzada */}
+      {targetReachedPlayers.length > 0 && (
+        <div className="tile-card flex flex-wrap items-center justify-between gap-3 bg-[var(--accent-ochre)]/25 px-4 py-3 text-sm text-[var(--ink)]">
+          <div className="flex items-center gap-2 font-medium">
+            <AlertTriangle className="h-5 w-5 shrink-0 text-[var(--accent-warm)]" strokeWidth={2.25} />
+            <span>
+              <strong>{targetReachedPlayers.map((p) => p.name).join(', ')}</strong> alcanzó la meta de{' '}
+              <strong className="tabular-nums">{match.targetScore} puntos</strong>.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setConfirmFinish(true)}
+            className="tile-btn-sm bg-[var(--accent-warm)] px-3.5 py-2 text-xs font-extrabold text-[var(--accent-warm-ink)]"
+          >
+            Cerrar partida
+          </button>
+        </div>
+      )}
 
       {/* Clasificación en tiempo real */}
       <div className="flex gap-2 overflow-x-auto pt-1 pb-1.5">

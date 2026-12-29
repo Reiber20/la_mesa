@@ -1,0 +1,63 @@
+import type { GameTemplate } from '../../types/templates';
+
+export const catanTemplate: GameTemplate = {
+  id: 'tpl_catan',
+  name: 'Catán',
+  description:
+    'Juego base (3–4 jugadores) hasta 10 PV: poblados (1 PV), ciudades (2 PV), ruta comercial más larga (+2 PV), gran ejército (+2 PV) y cartas de punto de victoria.',
+  mode: 'sheet',
+  winCondition: 'highest',
+  minPlayers: 3,
+  maxPlayers: 4,
+  initialScore: 0,
+  targetScore: 10,
+  accentColor: '#C96F4B',
+  isCustom: false,
+  categories: [
+    {
+      id: 'settlements',
+      label: 'Poblados',
+      description: '1 PV por cada poblado en el tablero (máx. 5)',
+      group: 'Construcciones',
+      min: 0,
+      max: 5,
+      rule: { type: 'multiplier', factor: 1, unitLabel: 'poblados' },
+    },
+    {
+      id: 'cities',
+      label: 'Ciudades',
+      description: '2 PV por cada ciudad en el tablero (máx. 4)',
+      group: 'Construcciones',
+      min: 0,
+      max: 4,
+      rule: { type: 'multiplier', factor: 2, unitLabel: 'ciudades' },
+    },
+    {
+      id: 'longest_road',
+      label: 'Ruta comercial más larga',
+      description: 'Mín. 5 carreteras continuas (0 = no, 1 = sí → +2 PV)',
+      group: 'Cartas especiales',
+      min: 0,
+      max: 1,
+      rule: { type: 'multiplier', factor: 2, unitLabel: 'carta' },
+    },
+    {
+      id: 'largest_army',
+      label: 'Gran ejército de caballería',
+      description: 'Mín. 3 caballeros descubiertos (0 = no, 1 = sí → +2 PV)',
+      group: 'Cartas especiales',
+      min: 0,
+      max: 1,
+      rule: { type: 'multiplier', factor: 2, unitLabel: 'carta' },
+    },
+    {
+      id: 'vp_cards',
+      label: 'Cartas de Punto de Victoria',
+      description: '1 PV por cada carta de desarrollo de PV revelada (máx. 5)',
+      group: 'Desarrollo',
+      min: 0,
+      max: 5,
+      rule: { type: 'multiplier', factor: 1, unitLabel: 'cartas' },
+    },
+  ],
+};
