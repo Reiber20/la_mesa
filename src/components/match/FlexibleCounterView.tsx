@@ -22,6 +22,7 @@ import { playWoodTap } from '../../lib/sound';
 import type { Match, ScoreAction } from '../../types/models';
 import { NumericKeypadModal } from '../common/NumericKeypadModal';
 import { LeaderCrownBadge, PlayerToken } from '../common/PlayerToken';
+import { Flip7RoundModal } from './Flip7RoundModal';
 
 interface FlexibleCounterViewProps {
   match: Match;
@@ -53,6 +54,12 @@ export function FlexibleCounterView({
   const [elapsed, setElapsed] = useState(match.elapsedSeconds);
   const [mobileRoundView, setMobileRoundView] = useState<'active' | 'table'>('active');
   const [keypadTarget, setKeypadTarget] = useState<KeypadTarget | null>(null);
+  const [flip7Target, setFlip7Target] = useState<{
+    playerId: string;
+    playerName: string;
+    roundIndex: number;
+    currentValue: number;
+  } | null>(null);
   const [confirmFinish, setConfirmFinish] = useState(false);
   const [bouncingPlayers, setBouncingPlayers] = useState<Record<string, boolean>>({});
   const [floatingDeltas, setFloatingDeltas] = useState<Record<string, FloatingDelta>>({});
@@ -618,6 +625,56 @@ export function FlexibleCounterView({
                       Penalización Skyjo ×2 ({roundVal * 2})
                     </button>
                   )}
+
+                  {match.templateId === 'tpl_flip7_venganza' && (
+                    <div className="mt-2.5 grid grid-cols-4 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFlip7Target({
+                            playerId: player.id,
+                            playerName: player.name,
+                            roundIndex: activeRoundIndex,
+                            currentValue: roundVal,
+                          })
+                        }
+                        className="tile-btn-sm flex min-h-10 items-center justify-center gap-1 bg-[var(--bg-secondary)] px-1.5 text-[11px] font-extrabold text-[var(--ink)]"
+                        title="Calculadora con orden oficial de Flip 7 Venganza"
+                      >
+                        <Calculator className="h-3.5 w-3.5" strokeWidth={2.25} />
+                        Calc
+                      </button>
+                      <button
+                        type="button"
+                        disabled={roundVal <= 0}
+                        onClick={() =>
+                          applyRoundDelta(player.id, activeRoundIndex, Math.floor(roundVal / 2))
+                        }
+                        className="tile-btn-sm min-h-10 bg-[var(--bg-secondary)] text-xs font-extrabold text-[var(--ink)] tabular-nums"
+                        title="Dividir entre 2 redondeando hacia abajo"
+                      >
+                        ÷2
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          applyRoundDelta(player.id, activeRoundIndex, roundVal + 15)
+                        }
+                        className="tile-btn-sm min-h-10 bg-[var(--accent-ochre)] text-xs font-extrabold text-[var(--accent-ochre-ink)] tabular-nums"
+                        title="Bonificación Flip 7 (+15)"
+                      >
+                        +15
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => applyRoundDelta(player.id, activeRoundIndex, 0)}
+                        className="tile-btn-sm min-h-10 bg-[var(--accent-warm)] text-xs font-extrabold text-[var(--accent-warm-ink)]"
+                        title="Bust: pasa el límite y puntúa 0 en la ronda"
+                      >
+                        Bust
+                      </button>
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -749,6 +806,19 @@ export function FlexibleCounterView({
             const delta = mode === 'delta' ? numericInput : resultVal - keypadTarget.currentValue;
             applyFreeDelta(keypadTarget.playerId, delta, 'Teclado');
           }
+        }}
+      />
+
+      {/* Modal asistente oficial Flip 7: Venganza */}
+      <Flip7RoundModal
+        open={Boolean(flip7Target)}
+        playerName={flip7Target?.playerName ?? ''}
+        roundNumber={(flip7Target?.roundIndex ?? 0) + 1}
+        initialTotal={flip7Target?.currentValue ?? 0}
+        onClose={() => setFlip7Target(null)}
+        onApply={(roundTotal) => {
+          if (!flip7Target) return;
+          applyRoundDelta(flip7Target.playerId, flip7Target.roundIndex, roundTotal);
         }}
       />
 

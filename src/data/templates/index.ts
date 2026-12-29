@@ -7,6 +7,7 @@ import { terraformingMarsTemplate } from './terraformingMars';
 import { agricolaTemplate } from './agricola';
 import { arnakTemplate } from './arnak';
 import { skyjoTemplate } from './skyjo';
+import { flip7VenganzaTemplate } from './flip7Venganza';
 
 export const BUILTIN_TEMPLATES: GameTemplate[] = [
   sevenWondersTemplate,
@@ -17,6 +18,7 @@ export const BUILTIN_TEMPLATES: GameTemplate[] = [
   agricolaTemplate,
   arnakTemplate,
   skyjoTemplate,
+  flip7VenganzaTemplate,
 ];
 
 export function findTemplateById(
