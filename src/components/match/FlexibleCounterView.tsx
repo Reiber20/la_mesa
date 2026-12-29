@@ -529,6 +529,18 @@ export function FlexibleCounterView({
             </div>
           </div>
 
+          {match.templateId === 'tpl_friegas_tu' && (
+            <div className="tavern-panel flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-xs font-medium text-[var(--ink-muted)]">
+              <span>
+                <strong className="font-bold text-[var(--ink)]">Regla oficial:</strong>{' '}
+                cada carta de cacharro en tu pila vale <strong className="text-[var(--ink)]">1 pt</strong> (sin importar el número impreso). Gana quien acumule menos.
+              </span>
+              <span className="rounded-md border border-[var(--border-tile)] bg-[var(--bg-tile)] px-2 py-0.5 text-[11px] font-bold text-[var(--ink)] tabular-nums">
+                Estándar: 3 rondas
+              </span>
+            </div>
+          )}
+
           {/* Entrada rápida de ronda actual */}
           <div
             className={`${
