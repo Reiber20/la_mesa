@@ -40,7 +40,7 @@ async function generate() {
       width: 180,
       height: 180,
       channels: 4,
-      background: { r: 244, g: 239, b: 230, alpha: 1 },
+      background: { r: 243, g: 236, b: 223, alpha: 1 },
     },
   })
     .composite([{ input: appleInner, gravity: 'center' }])
@@ -58,7 +58,7 @@ async function generate() {
       width: 512,
       height: 512,
       channels: 4,
-      background: { r: 244, g: 239, b: 230, alpha: 1 },
+      background: { r: 243, g: 236, b: 223, alpha: 1 },
     },
   })
     .composite([{ input: innerIcon, gravity: 'center' }])

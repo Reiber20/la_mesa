@@ -75,7 +75,6 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
   const [selectedModeId, setSelectedModeId] = useState<string>('5+3');
   const [showCustomForm, setShowCustomForm] = useState<boolean>(false);
 
-  // Configuración personalizable
   const [customMinutes, setCustomMinutes] = useState<number>(5);
   const [customSeconds, setCustomSeconds] = useState<number>(0);
   const [customIncrement, setCustomIncrement] = useState<number>(3);
@@ -84,11 +83,9 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
   const [blackSeconds, setBlackSeconds] = useState<number>(0);
   const [blackIncrement, setBlackIncrement] = useState<number>(2);
 
-  // Configuración activa aplicada al reloj
   const [whiteCfg, setWhiteCfg] = useState<SideConfig>({ baseMs: 5 * 60_000, incrementMs: 3_000 });
   const [blackCfg, setBlackCfg] = useState<SideConfig>({ baseMs: 5 * 60_000, incrementMs: 3_000 });
 
-  // Estado del reloj en vivo
   const [whiteMs, setWhiteMs] = useState<number>(5 * 60_000);
   const [blackMs, setBlackMs] = useState<number>(5 * 60_000);
   const [whiteMoves, setWhiteMoves] = useState<number>(0);
@@ -97,7 +94,6 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
   const [status, setStatus] = useState<'idle' | 'running' | 'paused' | 'flagged'>('idle');
   const [flaggedSide, setFlaggedSide] = useState<'white' | 'black' | null>(null);
 
-  // Opciones ergonómicas en mesa
   const [swapSides, setSwapSides] = useState<boolean>(false);
   const [flipTopPad, setFlipTopPad] = useState<boolean>(false);
   const [fullscreen, setFullscreen] = useState<boolean>(false);
@@ -194,8 +190,6 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
     if (status === 'flagged') return;
 
     if (status === 'idle') {
-      // En un reloj físico, Negras pulsa para iniciar el reloj de Blancas;
-      // si pulsan Blancas primero también arranca directamente el turno contrario.
       hapticScore();
       playWoodTap(soundEnabled, 1.05);
       setActiveTurn(side === 'black' ? 'white' : 'black');
@@ -204,7 +198,6 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
     }
 
     if (status === 'paused') {
-      // Si estaba en pausa, reanuda el turno activo (o pasa al lado contrario si pulsó el activo)
       hapticScore();
       playWoodTap(soundEnabled, 1.05);
       setActiveTurn((prev) => prev ?? (side === 'black' ? 'white' : 'black'));
@@ -212,17 +205,16 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
       return;
     }
 
-    // En marcha: solo el jugador cuyo reloj corre puede pulsar su reloj para terminar su turno
     if (activeTurn !== side) return;
 
     hapticScore();
     if (side === 'white') {
-      playWoodTap(soundEnabled, 1.1);
+      playWoodTap(soundEnabled, 1.12);
       setWhiteMs((prev) => prev + whiteCfg.incrementMs);
       setWhiteMoves((m) => m + 1);
       setActiveTurn('black');
     } else {
-      playWoodTap(soundEnabled, 0.92);
+      playWoodTap(soundEnabled, 0.88);
       setBlackMs((prev) => prev + blackCfg.incrementMs);
       setBlackMoves((m) => m + 1);
       setActiveTurn('white');
@@ -247,7 +239,7 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
   };
 
   const handleReset = () => {
-    playWoodTap(soundEnabled, 0.85);
+    playWoodTap(soundEnabled, 0.82);
     resetWithConfigs(whiteCfg, blackCfg);
   };
 
@@ -265,14 +257,14 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
     const rotated = flipTopPad && isTopOrFirst;
 
     const surfaceClasses = isFlagged
-      ? 'bg-[var(--accent-warm)] text-[var(--accent-warm-ink)]'
+      ? 'border-[#752B20] bg-[var(--accent-crimson)] text-[var(--accent-crimson-ink)] shadow-[0_2px_0_#752B20]'
       : isWhite
         ? isActive
-          ? 'bg-[#FFFDF9] text-[#24211E] ring-4 ring-[var(--accent-primary)]/40'
-          : 'bg-[#EAE2D3] text-[#24211E] dark:bg-[#F4EFE6] dark:text-[#24211E]'
+          ? 'border-[#8A5F16] bg-[#FBF8F1] text-[#2A211B] ring-2 ring-[var(--accent-gold)] shadow-[0_2px_0_#B8A891]'
+          : 'border-[#D4C8B4] bg-[#EDE4D3] text-[#2A211B] shadow-[0_2px_0_#B8A891]'
         : isActive
-          ? 'bg-[#24211E] text-[#FFFDF9] ring-4 ring-[var(--accent-ochre)]/50'
-          : 'bg-[#313842] text-[#F3EDE2]';
+          ? 'border-[#8A5F16] bg-[#261F1B] text-[#F2E9DC] ring-2 ring-[var(--accent-gold)] shadow-[0_2px_0_#120E0C]'
+          : 'border-[#42352C] bg-[#3D271A] text-[#FAF5EB] shadow-[0_2px_0_#120E0C]';
 
     return (
       <button
@@ -280,15 +272,15 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
         type="button"
         onClick={() => handlePadPress(side)}
         disabled={status === 'running' && activeTurn !== side}
-        className={`tile-btn relative flex flex-col items-center justify-between p-5 text-center transition ${
+        className={`relative flex flex-col items-center justify-between rounded-xl border-[1.5px] p-5 text-center transition active:translate-y-[2px] active:shadow-none ${
           fullscreen ? 'min-h-[34vh] flex-1' : 'min-h-[168px]'
         } ${surfaceClasses} ${rotated ? 'rotate-180' : ''}`}
       >
         <div className="flex w-full items-center justify-between gap-2 text-xs font-extrabold uppercase tracking-wider">
           <span className="inline-flex items-center gap-1.5">
             <span
-              className={`h-3 w-3 rounded-sm border border-[#24211E] ${
-                isWhite ? 'bg-[#FFFDF9]' : 'bg-[#1B1F23]'
+              className={`h-3 w-3 rounded-sm border border-[#2A211B] ${
+                isWhite ? 'bg-[#FBF8F1]' : 'bg-[#1B1613]'
               }`}
             />
             {isWhite ? 'Blancas' : 'Negras'}
@@ -300,7 +292,7 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
 
         <div
           className={`my-3 text-5xl font-extrabold tracking-tight tabular-nums sm:text-6xl ${
-            isLow && !isFlagged ? 'text-[#D95D39]' : ''
+            isLow && !isFlagged ? 'text-[#B84A39]' : ''
           }`}
         >
           {formatChessTime(ms)}
@@ -334,11 +326,10 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
 
   const clockBody = (
     <div className="space-y-4">
-      {/* Cabecera y controles rápidos */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-[var(--border-tile)] bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]">
-            <Crown className="h-4.5 w-4.5" strokeWidth={2.25} />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#1E3E31] bg-[var(--accent-forest)] text-[var(--accent-forest-ink)]">
+            <Crown className="h-4.5 w-4.5" strokeWidth={2.1} />
           </div>
           <div>
             <h3 className="font-display text-base font-bold text-[var(--ink)]">
@@ -356,13 +347,11 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
             onClick={() => setFlipTopPad((v) => !v)}
             title="Girar reloj superior 180° para jugar cara a cara"
             aria-label="Modo cara a cara (girar reloj superior)"
-            className={`tile-btn-sm inline-flex min-h-10 items-center gap-1 px-2.5 py-1.5 text-xs font-bold ${
-              flipTopPad
-                ? 'bg-[var(--accent-ochre)] text-[var(--accent-ochre-ink)]'
-                : 'bg-[var(--bg-secondary)] text-[var(--ink)]'
+            className={`inline-flex min-h-10 items-center gap-1 px-2.5 py-1.5 text-xs font-bold ${
+              flipTopPad ? 'gold-btn' : 'parchment-btn'
             }`}
           >
-            <FlipVertical2 className="h-3.5 w-3.5" strokeWidth={2.25} />
+            <FlipVertical2 className="h-3.5 w-3.5" strokeWidth={2.1} />
             180°
           </button>
 
@@ -371,22 +360,20 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
             onClick={() => setSwapSides((v) => !v)}
             title="Invertir posición de Blancas y Negras"
             aria-label="Invertir lados"
-            className="tile-btn-sm inline-flex min-h-10 items-center gap-1 bg-[var(--bg-secondary)] px-2.5 py-1.5 text-xs font-bold text-[var(--ink)]"
+            className="parchment-btn inline-flex min-h-10 items-center gap-1 px-2.5 py-1.5 text-xs font-bold"
           >
-            <ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={2.25} />
+            <ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={2.1} />
             Lados
           </button>
 
           <button
             type="button"
             onClick={() => setShowCustomForm((v) => !v)}
-            className={`tile-btn-sm inline-flex min-h-10 items-center gap-1 px-2.5 py-1.5 text-xs font-bold ${
-              showCustomForm || selectedModeId === 'custom'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]'
-                : 'bg-[var(--bg-secondary)] text-[var(--ink)]'
+            className={`inline-flex min-h-10 items-center gap-1 px-2.5 py-1.5 text-xs font-bold ${
+              showCustomForm || selectedModeId === 'custom' ? 'wood-btn' : 'parchment-btn'
             }`}
           >
-            <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={2.25} />
+            <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={2.1} />
             Personalizar
           </button>
 
@@ -394,18 +381,17 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
             type="button"
             onClick={() => setFullscreen((f) => !f)}
             aria-label={fullscreen ? 'Salir de pantalla completa' : 'Ampliar reloj de ajedrez'}
-            className="tile-btn-sm flex h-10 w-10 items-center justify-center bg-[var(--bg-secondary)] text-[var(--ink)]"
+            className="parchment-btn flex h-10 w-10 items-center justify-center"
           >
             {fullscreen ? (
-              <Minimize2 className="h-4 w-4" strokeWidth={2.25} />
+              <Minimize2 className="h-4 w-4" strokeWidth={2.1} />
             ) : (
-              <Maximize2 className="h-4 w-4" strokeWidth={2.25} />
+              <Maximize2 className="h-4 w-4" strokeWidth={2.1} />
             )}
           </button>
         </div>
       </div>
 
-      {/* Selector de ritmos preconfigurados */}
       {!fullscreen && (
         <div className="space-y-2">
           {(['Bala', 'Blitz', 'Rápida', 'Clásica'] as ChessCategory[]).map((cat) => {
@@ -422,15 +408,13 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
                       key={preset.id}
                       type="button"
                       onClick={() => handleSelectPreset(preset)}
-                      className={`tile-btn-sm inline-flex min-h-9 items-center gap-1 px-2.5 py-1 text-xs font-extrabold tabular-nums ${
-                        active
-                          ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]'
-                          : 'bg-[var(--bg-secondary)] text-[var(--ink)]'
+                      className={`inline-flex min-h-9 items-center gap-1 px-2.5 py-1 text-xs font-extrabold tabular-nums ${
+                        active ? 'wood-btn' : 'parchment-btn'
                       }`}
                     >
                       <span>{preset.label}</span>
                       {preset.badge && (
-                        <span className="rounded bg-[var(--accent-ochre)] px-1 text-[9px] font-extrabold text-[var(--accent-ochre-ink)]">
+                        <span className="rounded bg-[var(--accent-gold)] px-1 text-[9px] font-extrabold text-[var(--accent-gold-ink)]">
                           {preset.badge}
                         </span>
                       )}
@@ -443,9 +427,8 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
         </div>
       )}
 
-      {/* Configurador personalizable con incremento por jugada */}
       {showCustomForm && !fullscreen && (
-        <div className="tile-panel space-y-3 p-4">
+        <div className="tavern-panel space-y-3 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="font-display text-sm font-bold text-[var(--ink)]">
               Configuración personalizada
@@ -455,7 +438,7 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
                 type="checkbox"
                 checked={asymmetric}
                 onChange={(e) => setAsymmetric(e.target.checked)}
-                className="h-4 w-4 rounded accent-[var(--accent-primary)]"
+                className="h-4 w-4 rounded accent-[var(--accent-forest)]"
               />
               Tiempos distintos (hándicap)
             </label>
@@ -472,7 +455,7 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
                 max={180}
                 value={customMinutes}
                 onChange={(e) => setCustomMinutes(Math.max(0, Math.min(180, Number(e.target.value) || 0)))}
-                className="tile-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
+                className="tavern-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
               />
             </div>
 
@@ -486,7 +469,7 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
                 max={59}
                 value={customSeconds}
                 onChange={(e) => setCustomSeconds(Math.max(0, Math.min(59, Number(e.target.value) || 0)))}
-                className="tile-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
+                className="tavern-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
               />
             </div>
 
@@ -500,7 +483,7 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
                 max={120}
                 value={customIncrement}
                 onChange={(e) => setCustomIncrement(Math.max(0, Math.min(120, Number(e.target.value) || 0)))}
-                className="tile-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
+                className="tavern-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
               />
             </div>
           </div>
@@ -513,10 +496,8 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
                   key={inc}
                   type="button"
                   onClick={() => setCustomIncrement(inc)}
-                  className={`tile-btn-sm px-2.5 py-1 text-[11px] font-extrabold tabular-nums ${
-                    customIncrement === inc
-                      ? 'bg-[var(--accent-ochre)] text-[var(--accent-ochre-ink)]'
-                      : 'bg-[var(--bg-tile)] text-[var(--ink)]'
+                  className={`px-2.5 py-1 text-[11px] font-extrabold tabular-nums ${
+                    customIncrement === inc ? 'gold-btn' : 'parchment-btn'
                   }`}
                 >
                   +{inc}s
@@ -526,7 +507,7 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
           )}
 
           {asymmetric && (
-            <div className="grid gap-3 border-t border-dashed border-[var(--border-tile)]/40 pt-3 sm:grid-cols-3">
+            <div className="grid gap-3 border-t border-dashed border-[var(--border-strong)]/50 pt-3 sm:grid-cols-3">
               <div>
                 <label className="mb-1 block text-[11px] font-extrabold uppercase text-[var(--ink-muted)]">
                   Minutos Negras
@@ -537,7 +518,7 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
                   max={180}
                   value={blackMinutes}
                   onChange={(e) => setBlackMinutes(Math.max(0, Math.min(180, Number(e.target.value) || 0)))}
-                  className="tile-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
+                  className="tavern-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
                 />
               </div>
               <div>
@@ -550,7 +531,7 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
                   max={59}
                   value={blackSeconds}
                   onChange={(e) => setBlackSeconds(Math.max(0, Math.min(59, Number(e.target.value) || 0)))}
-                  className="tile-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
+                  className="tavern-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
                 />
               </div>
               <div>
@@ -563,7 +544,7 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
                   max={120}
                   value={blackIncrement}
                   onChange={(e) => setBlackIncrement(Math.max(0, Math.min(120, Number(e.target.value) || 0)))}
-                  className="tile-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
+                  className="tavern-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
                 />
               </div>
             </div>
@@ -573,14 +554,14 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
             <button
               type="button"
               onClick={() => setShowCustomForm(false)}
-              className="tile-btn-sm bg-[var(--bg-tile)] px-3.5 py-2 text-xs font-bold text-[var(--ink)]"
+              className="parchment-btn px-3.5 py-2 text-xs font-bold"
             >
               Cancelar
             </button>
             <button
               type="button"
               onClick={handleApplyCustom}
-              className="tile-btn-sm bg-[var(--accent-primary)] px-4 py-2 text-xs font-extrabold text-[var(--accent-primary-ink)]"
+              className="forest-btn px-4 py-2 text-xs font-extrabold"
             >
               Aplicar reloj personalizado
             </button>
@@ -588,14 +569,12 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
         </div>
       )}
 
-      {/* Aviso de bandera caída */}
       {status === 'flagged' && flaggedSide && (
-        <div className="tile-panel bg-[var(--accent-ochre)]/30 px-4 py-2.5 text-center text-sm font-extrabold text-[var(--ink)]">
+        <div className="tavern-panel border-[#8A5F16] bg-[var(--accent-gold)]/25 px-4 py-2.5 text-center text-sm font-extrabold text-[var(--ink)]">
           ¡Bandera caída! Ganan {flaggedSide === 'white' ? 'Negras' : 'Blancas'} por tiempo.
         </div>
       )}
 
-      {/* Relojes Blancas / Negras */}
       <div
         className={`grid gap-3 ${
           fullscreen ? 'flex-1 grid-cols-1 md:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'
@@ -605,31 +584,28 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
         {renderClockPad(secondSide, false)}
       </div>
 
-      {/* Barra inferior de control */}
       <div className="grid grid-cols-2 gap-2.5">
         <button
           type="button"
           onClick={togglePause}
           disabled={status === 'flagged'}
-          className={`tile-btn flex min-h-12 items-center justify-center gap-2 text-sm font-extrabold ${
-            status === 'running'
-              ? 'bg-[var(--accent-ochre)] text-[var(--accent-ochre-ink)]'
-              : 'bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]'
+          className={`flex min-h-12 items-center justify-center gap-2 text-sm font-extrabold ${
+            status === 'running' ? 'gold-btn' : 'forest-btn'
           }`}
         >
           {status === 'running' ? (
             <>
-              <Pause className="h-4 w-4" strokeWidth={2.25} />
+              <Pause className="h-4 w-4" strokeWidth={2.1} />
               Pausar reloj
             </>
           ) : status === 'paused' ? (
             <>
-              <Play className="h-4 w-4" strokeWidth={2.25} />
+              <Play className="h-4 w-4" strokeWidth={2.1} />
               Reanudar
             </>
           ) : (
             <>
-              <Play className="h-4 w-4" strokeWidth={2.25} />
+              <Play className="h-4 w-4" strokeWidth={2.1} />
               Iniciar Blancas
             </>
           )}
@@ -638,9 +614,9 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
         <button
           type="button"
           onClick={handleReset}
-          className="tile-btn flex min-h-12 items-center justify-center gap-2 bg-[var(--bg-secondary)] text-sm font-bold text-[var(--ink)]"
+          className="parchment-btn flex min-h-12 items-center justify-center gap-2 text-sm font-bold"
         >
-          <RotateCcw className="h-4 w-4" strokeWidth={2.25} />
+          <RotateCcw className="h-4 w-4" strokeWidth={2.1} />
           Reiniciar
         </button>
       </div>
@@ -650,12 +626,12 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
   if (fullscreen) {
     return (
       <div className="fixed inset-0 z-50 flex flex-col bg-[var(--bg-table)] p-4">
-        <div className="tile-card flex flex-1 flex-col justify-between p-4 sm:p-6">
+        <div className="tavern-card flex flex-1 flex-col justify-between p-4 sm:p-6">
           {clockBody}
         </div>
       </div>
     );
   }
 
-  return <section className="tile-card p-5">{clockBody}</section>;
+  return <section className="tavern-card p-5">{clockBody}</section>;
 }

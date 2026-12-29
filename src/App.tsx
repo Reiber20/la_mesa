@@ -107,7 +107,7 @@ export function App() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg-table)]">
-        <div className="tile-card p-6 text-center">
+        <div className="tavern-card p-6 text-center">
           <img
             src="/logo.png"
             alt="La Mesa"
@@ -151,14 +151,14 @@ export function App() {
             onUpdateSw={() => pwa.updateServiceWorker(true)}
           />
           {toast && (
-            <div className="tile-card flex flex-wrap items-center justify-between gap-2 bg-[var(--accent-primary)]/15 px-4 py-2.5 text-xs font-bold text-[var(--ink)]">
+            <div className="tavern-card flex flex-wrap items-center justify-between gap-2 bg-[var(--accent-forest)]/12 px-4 py-2.5 text-xs font-bold text-[var(--ink)]">
               <span>{toast.text}</span>
               <div className="flex items-center gap-2">
                 {toast.actionLabel && toast.onAction && (
                   <button
                     type="button"
                     onClick={toast.onAction}
-                    className="tile-btn-sm bg-[var(--accent-primary)] px-2.5 py-1 text-xs font-extrabold text-[var(--accent-primary-ink)]"
+                    className="forest-btn px-3 py-1.5 text-xs font-extrabold"
                   >
                     {toast.actionLabel}
                   </button>

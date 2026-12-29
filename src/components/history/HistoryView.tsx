@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import {
   BarChart3,
   Clock,
-  Crown,
   Eye,
   Filter,
   RotateCcw,
@@ -86,7 +85,7 @@ export function HistoryView({
       {
         name: string;
         color: string;
-        tokenShape?: PlayerTokenShape;
+        tokenShape?: PlayerTokenShape | string;
         games: number;
         wins: number;
         best: number;
@@ -165,15 +164,15 @@ export function HistoryView({
       </div>
 
       {/* Filtros */}
-      <div className="tile-card grid gap-3 p-4 sm:grid-cols-3">
+      <div className="tavern-card grid gap-3 p-4 sm:grid-cols-3">
         <div>
           <label className="mb-1 flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
-            <Filter className="h-3 w-3" strokeWidth={2.25} /> Juego
+            <Filter className="h-3 w-3" strokeWidth={2.1} /> Juego
           </label>
           <select
             value={gameFilter}
             onChange={(e) => setGameFilter(e.target.value)}
-            className="tile-input w-full px-3 py-2 text-xs font-bold"
+            className="tavern-input w-full px-3 py-2 text-xs font-bold"
           >
             <option value="all">Todos los juegos</option>
             {uniqueGames.map((g) => (
@@ -191,7 +190,7 @@ export function HistoryView({
           <select
             value={playerFilter}
             onChange={(e) => setPlayerFilter(e.target.value)}
-            className="tile-input w-full px-3 py-2 text-xs font-bold"
+            className="tavern-input w-full px-3 py-2 text-xs font-bold"
           >
             <option value="all">Todos los jugadores</option>
             {uniquePlayerNames.map((p) => (
@@ -209,7 +208,7 @@ export function HistoryView({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | 'finished' | 'paused')}
-            className="tile-input w-full px-3 py-2 text-xs font-bold"
+            className="tavern-input w-full px-3 py-2 text-xs font-bold"
           >
             <option value="all">Todas las partidas</option>
             <option value="finished">Terminadas</option>
@@ -220,27 +219,27 @@ export function HistoryView({
 
       {/* KPIs resumen */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="tile-card p-4">
+        <div className="tavern-card p-4">
           <p className="text-xs font-bold text-[var(--ink-muted)]">Partidas terminadas</p>
           <p className="mt-1 text-2xl font-extrabold text-[var(--ink)] tabular-nums">
             {finishedMatches.length}
           </p>
         </div>
-        <div className="tile-card p-4">
+        <div className="tavern-card p-4">
           <p className="text-xs font-bold text-[var(--ink-muted)]">En curso / pausadas</p>
-          <p className="mt-1 text-2xl font-extrabold text-[var(--accent-warm)] tabular-nums">
+          <p className="mt-1 text-2xl font-extrabold text-[var(--accent-crimson)] tabular-nums">
             {filteredMatches.filter((m) => m.status !== 'finished').length}
           </p>
         </div>
-        <div className="tile-card p-4">
+        <div className="tavern-card p-4">
           <p className="text-xs font-bold text-[var(--ink-muted)]">Juego más jugado</p>
-          <p className="font-display mt-1 truncate text-lg font-bold text-[var(--accent-primary)]">
+          <p className="font-display mt-1 truncate text-lg font-bold text-[var(--accent-forest)] dark:text-[var(--accent-gold)]">
             {favoriteGame}
           </p>
         </div>
-        <div className="tile-card p-4">
+        <div className="tavern-card p-4">
           <p className="text-xs font-bold text-[var(--ink-muted)]">Mejor puntuación</p>
-          <p className="mt-1 text-2xl font-extrabold text-[var(--accent-ochre)] tabular-nums">
+          <p className="mt-1 text-2xl font-extrabold text-[var(--accent-gold)] tabular-nums">
             {playerStats.length > 0 ? Math.max(...playerStats.map((s) => s.bestScore)) : '—'}
           </p>
         </div>
@@ -248,9 +247,12 @@ export function HistoryView({
 
       {/* Gráfica de estadísticas */}
       {playerStats.length > 0 && (
-        <section className="tile-card p-5">
+        <section className="tavern-card p-5">
           <div className="mb-4 flex items-center gap-2">
-            <BarChart3 className="h-4.5 w-4.5 text-[var(--accent-primary)]" strokeWidth={2.25} />
+            <BarChart3
+              className="h-4.5 w-4.5 text-[var(--accent-forest)] dark:text-[var(--accent-gold)]"
+              strokeWidth={2.1}
+            />
             <h3 className="font-display text-base font-bold text-[var(--ink)]">
               Porcentaje de victorias y récords
             </h3>
@@ -266,10 +268,10 @@ export function HistoryView({
         </h3>
 
         {filteredMatches.length === 0 ? (
-          <div className="tile-panel border-dashed p-8 text-center">
+          <div className="tavern-panel border-dashed p-8 text-center">
             <Trophy
               className="mx-auto h-9 w-9 text-[var(--ink-muted)] opacity-50"
-              strokeWidth={2.25}
+              strokeWidth={2.1}
             />
             <p className="font-display mt-2 text-sm font-bold text-[var(--ink)]">
               No hay partidas registradas con estos filtros.
@@ -286,7 +288,7 @@ export function HistoryView({
               return (
                 <article
                   key={m.id}
-                  className="tile-card relative flex flex-col justify-between p-4"
+                  className="tavern-card relative flex flex-col justify-between p-4"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
@@ -297,16 +299,16 @@ export function HistoryView({
                         <p className="text-xs font-medium text-[var(--ink-muted)]">
                           {formatShortDate(m.finishedAt ?? m.updatedAt)} ·{' '}
                           <span className="inline-flex items-center gap-1 tabular-nums">
-                            <Clock className="h-3 w-3" strokeWidth={2.25} />{' '}
+                            <Clock className="h-3 w-3" strokeWidth={2.1} />{' '}
                             {formatDuration(m.elapsedSeconds)}
                           </span>
                         </p>
                       </div>
                       <span
-                        className={`shrink-0 rounded-md border border-[var(--border-tile)] px-2.5 py-0.5 text-[11px] font-bold ${
+                        className={`shrink-0 rounded-md border px-2.5 py-0.5 text-[11px] font-bold ${
                           m.status === 'finished'
-                            ? 'bg-[var(--accent-primary)]/15 text-[var(--ink)]'
-                            : 'bg-[var(--accent-ochre)]/30 text-[var(--ink)]'
+                            ? 'border-[var(--accent-forest)]/45 bg-[var(--accent-forest)]/15 text-[var(--ink)]'
+                            : 'border-[#8A5F16]/45 bg-[var(--accent-gold)]/20 text-[var(--ink)]'
                         }`}
                       >
                         {m.status === 'finished'
@@ -326,49 +328,51 @@ export function HistoryView({
                     )}
 
                     <div className="mt-3 flex flex-wrap gap-1.5">
-                      {ranked.map(({ player, rank }) => (
+                      {ranked.map(({ player, rank, isLeader }) => (
                         <span
                           key={player.id}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-tile)]/40 bg-[var(--bg-secondary)]/70 px-2.5 py-1 text-xs font-bold text-[var(--ink)] tabular-nums"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-tile)] bg-[var(--bg-secondary)]/70 px-2.5 py-1 text-xs font-bold text-[var(--ink)] tabular-nums"
                         >
                           <span className="text-[var(--ink-muted)]">{rank}.º</span>
                           <PlayerToken
                             color={player.color}
                             shape={player.tokenShape}
+                            isLeader={m.status === 'finished' && isLeader}
                             size="xs"
                           />
-                          {player.name}: <strong>{player.score}</strong>
+                          <span className="font-display">{player.name}:</span>
+                          <strong>{player.score}</strong>
                         </span>
                       ))}
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t-2 border-dashed border-[var(--border-tile)]/35 pt-3">
+                  <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-dashed border-[var(--border-strong)]/55 pt-3">
                     {m.status !== 'finished' && (
                       <button
                         type="button"
                         onClick={() => onResumeMatch(m)}
-                        className="tile-btn-sm inline-flex min-h-10 items-center gap-1 bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-extrabold text-[var(--accent-primary-ink)]"
+                        className="forest-btn inline-flex min-h-10 items-center gap-1 px-3 py-1.5 text-xs font-extrabold"
                       >
-                        <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.25} />
+                        <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.1} />
                         Reanudar
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={() => setDetailMatch(m)}
-                      className="tile-btn-sm inline-flex min-h-10 items-center gap-1 bg-[var(--bg-secondary)] px-3 py-1.5 text-xs font-bold text-[var(--ink)]"
+                      className="parchment-btn inline-flex min-h-10 items-center gap-1 px-3 py-1.5 text-xs font-bold"
                     >
-                      <Eye className="h-3.5 w-3.5" strokeWidth={2.25} />
+                      <Eye className="h-3.5 w-3.5" strokeWidth={2.1} />
                       Detalle y gráfica
                     </button>
                     <button
                       type="button"
                       onClick={() => onDeleteMatch(m.id)}
                       aria-label={`Eliminar ${m.title}`}
-                      className="tile-btn-sm flex h-10 w-10 items-center justify-center bg-[var(--bg-secondary)] text-[var(--accent-warm)]"
+                      className="parchment-btn flex h-10 w-10 items-center justify-center text-[var(--accent-crimson)]"
                     >
-                      <Trash2 className="h-4 w-4" strokeWidth={2.25} />
+                      <Trash2 className="h-4 w-4" strokeWidth={2.1} />
                     </button>
                   </div>
                 </article>
@@ -378,17 +382,17 @@ export function HistoryView({
         )}
       </section>
 
-      {/* Modal de detalle de partida y evolución por rondas */}
+      {/* Modal de detalle de partida */}
       {detailMatch && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#24211E]/60 p-3 sm:p-5 dark:bg-[#0E1114]/75"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B1613]/65 p-3 sm:p-5"
           onClick={() => setDetailMatch(null)}
         >
           <div
-            className="tile-card flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden"
+            className="tavern-card flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b-2 border-[var(--border-tile)] bg-[var(--bg-secondary)] px-5 py-4">
+            <div className="flex items-center justify-between border-b border-[var(--border-tile)] bg-[var(--bg-secondary)] px-5 py-4">
               <div>
                 <h3 className="font-display text-lg font-bold text-[var(--ink)]">
                   {detailMatch.title}
@@ -402,9 +406,9 @@ export function HistoryView({
                 type="button"
                 onClick={() => setDetailMatch(null)}
                 aria-label="Cerrar detalle"
-                className="tile-btn-sm flex h-10 w-10 items-center justify-center bg-[var(--bg-tile)] text-[var(--ink)]"
+                className="parchment-btn flex h-10 w-10 items-center justify-center"
               >
-                <X className="h-5 w-5" strokeWidth={2.25} />
+                <X className="h-5 w-5" strokeWidth={2.1} />
               </button>
             </div>
 
@@ -418,22 +422,23 @@ export function HistoryView({
                   ({ player, rank, isLeader }) => (
                     <div
                       key={player.id}
-                      className={`flex items-center justify-between rounded-lg border-2 border-[var(--border-tile)] px-4 py-2.5 ${
-                        isLeader ? 'bg-[var(--accent-ochre)]/25' : 'bg-[var(--bg-secondary)]/55'
+                      className={`flex items-center justify-between rounded-xl border px-4 py-2.5 ${
+                        isLeader
+                          ? 'border-[#8A5F16]/60 bg-[var(--accent-gold)]/20'
+                          : 'border-[var(--border-tile)] bg-[var(--bg-secondary)]/55'
                       }`}
                     >
                       <span className="flex items-center gap-2.5 text-sm font-bold text-[var(--ink)]">
                         <span className="w-5 text-xs text-[var(--ink-muted)] tabular-nums">
                           {rank}.º
                         </span>
-                        <PlayerToken color={player.color} shape={player.tokenShape} size="sm" />
-                        {player.name}
-                        {isLeader && (
-                          <Crown
-                            className="h-4 w-4 text-[var(--accent-ochre)]"
-                            strokeWidth={2.25}
-                          />
-                        )}
+                        <PlayerToken
+                          color={player.color}
+                          shape={player.tokenShape}
+                          isLeader={isLeader}
+                          size="sm"
+                        />
+                        <span className="font-display">{player.name}</span>
                       </span>
                       <span className="text-lg font-extrabold text-[var(--ink)] tabular-nums">
                         {player.score}
@@ -456,13 +461,13 @@ export function HistoryView({
                   <h4 className="font-display mb-2 text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
                     Desglose por categorías
                   </h4>
-                  <div className="overflow-x-auto rounded-xl border-2 border-[var(--border-tile)]">
+                  <div className="overflow-x-auto rounded-xl border border-[var(--border-tile)]">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b-2 border-[var(--border-tile)] bg-[var(--bg-secondary)]">
+                        <tr className="border-b border-[var(--border-strong)] bg-[var(--bg-secondary)]">
                           <th className="px-3 py-2 font-extrabold text-[var(--ink)]">Categoría</th>
                           {detailMatch.players.map((p) => (
-                            <th key={p.id} className="px-3 py-2 text-center font-extrabold">
+                            <th key={p.id} className="font-display px-3 py-2 text-center font-bold">
                               {p.name}
                             </th>
                           ))}
@@ -472,7 +477,7 @@ export function HistoryView({
                         {detailTemplate.categories.map((cat) => (
                           <tr
                             key={cat.id}
-                            className="border-b border-dashed border-[var(--border-tile)]/35"
+                            className="border-b border-dashed border-[var(--border-strong)]/45"
                           >
                             <td className="px-3 py-2 font-bold text-[var(--ink)]">{cat.label}</td>
                             {detailMatch.players.map((p) => {
@@ -494,7 +499,7 @@ export function HistoryView({
                         ))}
                       </tbody>
                       <tfoot>
-                        <tr className="border-t-4 border-double border-[var(--border-tile)] bg-[#E2A832]/20 dark:bg-[#E9B949]/20">
+                        <tr className="border-t-2 border-[var(--border-strong)] bg-[var(--accent-gold)]/18">
                           <td className="px-3 py-2 font-extrabold text-[var(--ink)]">Total</td>
                           {detailMatch.players.map((p) => (
                             <td

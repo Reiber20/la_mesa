@@ -79,7 +79,7 @@ export function TemplateBuilderModal({
   const [minPlayers, setMinPlayers] = useState(2);
   const [maxPlayers, setMaxPlayers] = useState(6);
   const [targetScore, setTargetScore] = useState('');
-  const [accentColor, setAccentColor] = useState(PLAYER_COLORS[2].hex);
+  const [accentColor, setAccentColor] = useState(PLAYER_COLORS[0].hex);
   const [categories, setCategories] = useState<DraftCategory[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -120,7 +120,7 @@ export function TemplateBuilderModal({
       setMinPlayers(2);
       setMaxPlayers(6);
       setTargetScore('');
-      setAccentColor(PLAYER_COLORS[2].hex);
+      setAccentColor(PLAYER_COLORS[0].hex);
       setCategories([
         {
           id: createId('cat'),
@@ -266,14 +266,14 @@ export function TemplateBuilderModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#24211E]/60 p-3 sm:p-5 dark:bg-[#0E1114]/75"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B1613]/65 p-3 sm:p-5"
       onClick={onClose}
     >
       <div
-        className="tile-card flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden"
+        className="tavern-card flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b-2 border-[var(--border-tile)] bg-[var(--bg-secondary)] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--border-tile)] bg-[var(--bg-secondary)] px-5 py-4">
           <div>
             <h3 className="font-display text-lg font-bold text-[var(--ink)]">
               {editingTemplate?.isCustom ? 'Editar plantilla' : 'Nueva plantilla de juego'}
@@ -286,9 +286,9 @@ export function TemplateBuilderModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar creador"
-            className="tile-btn-sm flex h-10 w-10 items-center justify-center bg-[var(--bg-tile)] text-[var(--ink)]"
+            className="parchment-btn flex h-10 w-10 items-center justify-center"
           >
-            <X className="h-5 w-5" strokeWidth={2.25} />
+            <X className="h-5 w-5" strokeWidth={2.1} />
           </button>
         </div>
 
@@ -303,7 +303,7 @@ export function TemplateBuilderModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ej. Sushi Go!, Azul, Scout..."
-                className="tile-input w-full px-3 py-2 text-sm font-bold"
+                className="tavern-input w-full px-3 py-2 text-sm font-bold"
               />
             </div>
 
@@ -317,9 +317,9 @@ export function TemplateBuilderModal({
                     key={c.hex}
                     type="button"
                     onClick={() => setAccentColor(c.hex)}
-                    className={`h-7 w-7 rounded-md border-2 border-[var(--border-tile)] transition ${
+                    className={`h-7 w-7 rounded-md border border-[#2A211B]/70 transition ${
                       accentColor === c.hex
-                        ? 'scale-110 shadow-[0_2px_0_var(--shadow-tile)] ring-2 ring-[var(--accent-ochre)]'
+                        ? 'scale-110 ring-2 ring-[var(--accent-gold)]'
                         : 'opacity-85 hover:opacity-100'
                     }`}
                     style={{ backgroundColor: c.hex }}
@@ -339,7 +339,7 @@ export function TemplateBuilderModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Ej. Hoja con cálculo de monedas, objetivos y penalizaciones"
-              className="tile-input w-full px-3 py-2 text-sm font-medium"
+              className="tavern-input w-full px-3 py-2 text-sm font-medium"
             />
           </div>
 
@@ -351,7 +351,7 @@ export function TemplateBuilderModal({
               <select
                 value={mode}
                 onChange={(e) => setMode(e.target.value as 'sheet' | 'rounds')}
-                className="tile-input w-full px-3 py-2 text-sm font-bold"
+                className="tavern-input w-full px-3 py-2 text-sm font-bold"
               >
                 <option value="sheet">Por categorías</option>
                 <option value="rounds">Por rondas</option>
@@ -365,7 +365,7 @@ export function TemplateBuilderModal({
               <select
                 value={winCondition}
                 onChange={(e) => setWinCondition(e.target.value as WinCondition)}
-                className="tile-input w-full px-3 py-2 text-sm font-bold"
+                className="tavern-input w-full px-3 py-2 text-sm font-bold"
               >
                 <option value="highest">Mayor puntuación</option>
                 <option value="lowest">Menor puntuación</option>
@@ -383,7 +383,7 @@ export function TemplateBuilderModal({
                   max={12}
                   value={minPlayers}
                   onChange={(e) => setMinPlayers(Number(e.target.value) || 1)}
-                  className="tile-input w-full px-3 py-2 text-sm font-bold tabular-nums"
+                  className="tavern-input w-full px-3 py-2 text-sm font-bold tabular-nums"
                 />
               </div>
               <div>
@@ -396,7 +396,7 @@ export function TemplateBuilderModal({
                   max={12}
                   value={maxPlayers}
                   onChange={(e) => setMaxPlayers(Number(e.target.value) || 6)}
-                  className="tile-input w-full px-3 py-2 text-sm font-bold tabular-nums"
+                  className="tavern-input w-full px-3 py-2 text-sm font-bold tabular-nums"
                 />
               </div>
             </div>
@@ -412,7 +412,7 @@ export function TemplateBuilderModal({
                 value={targetScore}
                 onChange={(e) => setTargetScore(e.target.value)}
                 placeholder="Ej. 100"
-                className="tile-input w-40 px-3 py-2 text-sm font-bold tabular-nums"
+                className="tavern-input w-40 px-3 py-2 text-sm font-bold tabular-nums"
               />
             </div>
           ) : (
@@ -424,16 +424,16 @@ export function TemplateBuilderModal({
                 <button
                   type="button"
                   onClick={addCategory}
-                  className="tile-btn-sm inline-flex items-center gap-1 bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-extrabold text-[var(--accent-primary-ink)]"
+                  className="forest-btn inline-flex items-center gap-1 px-3 py-1.5 text-xs font-extrabold"
                 >
-                  <Plus className="h-3.5 w-3.5" strokeWidth={2.25} />
+                  <Plus className="h-3.5 w-3.5" strokeWidth={2.1} />
                   Añadir categoría
                 </button>
               </div>
 
               <div className="space-y-2.5">
                 {categories.map((cat, idx) => (
-                  <div key={cat.id} className="tile-panel p-3">
+                  <div key={cat.id} className="tavern-panel p-3">
                     <div className="grid gap-2 sm:grid-cols-12">
                       <div className="sm:col-span-5">
                         <input
@@ -447,7 +447,7 @@ export function TemplateBuilderModal({
                             )
                           }
                           placeholder="Nombre (ej. Monedas, Objetivos...)"
-                          className="tile-input w-full bg-[var(--bg-tile)] px-3 py-2 text-xs font-bold"
+                          className="tavern-input w-full bg-[var(--bg-tile)] px-3 py-2 text-xs font-bold"
                         />
                       </div>
 
@@ -463,7 +463,7 @@ export function TemplateBuilderModal({
                             )
                           }
                           placeholder="Grupo (ej. Cartas)"
-                          className="tile-input w-full bg-[var(--bg-tile)] px-3 py-2 text-xs font-medium"
+                          className="tavern-input w-full bg-[var(--bg-tile)] px-3 py-2 text-xs font-medium"
                         />
                       </div>
 
@@ -482,7 +482,7 @@ export function TemplateBuilderModal({
                               ),
                             )
                           }
-                          className="tile-input w-full bg-[var(--bg-tile)] px-2.5 py-2 text-xs font-bold"
+                          className="tavern-input w-full bg-[var(--bg-tile)] px-2.5 py-2 text-xs font-bold"
                         >
                           <option value="direct">Puntos directos</option>
                           <option value="multiplier">Multiplicador (× N)</option>
@@ -508,7 +508,7 @@ export function TemplateBuilderModal({
                                   ),
                                 )
                               }
-                              className="rounded accent-[var(--accent-primary)]"
+                              className="rounded accent-[var(--accent-forest)]"
                             />
                             Admite puntos negativos
                           </label>
@@ -530,7 +530,7 @@ export function TemplateBuilderModal({
                                   ),
                                 )
                               }
-                              className="tile-input w-16 bg-[var(--bg-tile)] px-2 py-1 text-center font-bold tabular-nums"
+                              className="tavern-input w-16 bg-[var(--bg-tile)] px-2 py-1 text-center font-bold tabular-nums"
                             />
                             <span>PV por unidad</span>
                           </label>
@@ -552,7 +552,7 @@ export function TemplateBuilderModal({
                                   ),
                                 )
                               }
-                              className="tile-input w-14 bg-[var(--bg-tile)] px-2 py-1 text-center font-bold tabular-nums"
+                              className="tavern-input w-14 bg-[var(--bg-tile)] px-2 py-1 text-center font-bold tabular-nums"
                             />
                             <span>unidades =</span>
                             <input
@@ -567,7 +567,7 @@ export function TemplateBuilderModal({
                                   ),
                                 )
                               }
-                              className="tile-input w-14 bg-[var(--bg-tile)] px-2 py-1 text-center font-bold tabular-nums"
+                              className="tavern-input w-14 bg-[var(--bg-tile)] px-2 py-1 text-center font-bold tabular-nums"
                             />
                             <span>PV</span>
                           </div>
@@ -582,7 +582,7 @@ export function TemplateBuilderModal({
                           aria-label="Subir categoría"
                           className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--bg-tile)] disabled:opacity-30"
                         >
-                          <ArrowUp className="h-3.5 w-3.5" strokeWidth={2.25} />
+                          <ArrowUp className="h-3.5 w-3.5" strokeWidth={2.1} />
                         </button>
                         <button
                           type="button"
@@ -591,7 +591,7 @@ export function TemplateBuilderModal({
                           aria-label="Bajar categoría"
                           className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--bg-tile)] disabled:opacity-30"
                         >
-                          <ArrowDown className="h-3.5 w-3.5" strokeWidth={2.25} />
+                          <ArrowDown className="h-3.5 w-3.5" strokeWidth={2.1} />
                         </button>
                         <button
                           type="button"
@@ -600,9 +600,9 @@ export function TemplateBuilderModal({
                             setCategories((prev) => prev.filter((item) => item.id !== cat.id))
                           }
                           aria-label="Eliminar categoría"
-                          className="rounded-lg p-1.5 text-[var(--accent-warm)] hover:bg-[var(--bg-tile)] disabled:opacity-30"
+                          className="rounded-lg p-1.5 text-[var(--accent-crimson)] hover:bg-[var(--bg-tile)] disabled:opacity-30"
                         >
-                          <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} />
+                          <Trash2 className="h-3.5 w-3.5" strokeWidth={2.1} />
                         </button>
                       </div>
                     </div>
@@ -613,26 +613,26 @@ export function TemplateBuilderModal({
           )}
 
           {error && (
-            <p className="rounded-lg border-2 border-[var(--border-tile)] bg-[var(--accent-warm)]/20 px-3 py-2 text-xs font-bold text-[var(--ink)]">
+            <p className="rounded-lg border border-[var(--accent-crimson)] bg-[var(--accent-crimson)]/15 px-3 py-2 text-xs font-bold text-[var(--ink)]">
               {error}
             </p>
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 border-t-2 border-[var(--border-tile)] bg-[var(--bg-secondary)] px-5 py-4">
+        <div className="flex items-center justify-end gap-2.5 border-t border-[var(--border-tile)] bg-[var(--bg-secondary)] px-5 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="tile-btn min-h-11 bg-[var(--bg-tile)] px-4 py-2 text-sm font-bold text-[var(--ink)]"
+            className="parchment-btn min-h-11 px-4 py-2 text-sm font-bold"
           >
             Cancelar
           </button>
           <button
             type="button"
             onClick={handleSave}
-            className="tile-btn inline-flex min-h-11 items-center gap-2 bg-[var(--accent-primary)] px-5 py-2 text-sm font-extrabold text-[var(--accent-primary-ink)]"
+            className="forest-btn inline-flex min-h-11 items-center gap-2 px-5 py-2 text-sm font-extrabold"
           >
-            <Save className="h-4 w-4" strokeWidth={2.25} />
+            <Save className="h-4 w-4" strokeWidth={2.1} />
             Guardar plantilla
           </button>
         </div>

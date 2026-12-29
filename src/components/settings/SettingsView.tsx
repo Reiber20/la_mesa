@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import {
   Check,
   Download,
-  Lightbulb,
   Monitor,
   Moon,
   Smartphone,
@@ -29,7 +28,7 @@ import {
   type ThemePreference,
 } from '../../types/models';
 import type { GameTemplate } from '../../types/templates';
-import { PlayerToken } from '../common/PlayerToken';
+import { CandleIcon, PlayerToken } from '../common/PlayerToken';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -149,7 +148,7 @@ export function SettingsView({
 
       <div className="grid gap-5 lg:grid-cols-2">
         {/* Aspecto y Comodidad */}
-        <section className="tile-card space-y-4 p-5">
+        <section className="tavern-card space-y-4 p-5">
           <h3 className="font-display text-base font-bold text-[var(--ink)]">
             Comodidad en partida
           </h3>
@@ -162,8 +161,8 @@ export function SettingsView({
               {(
                 [
                   { id: 'system', label: 'Sistema', icon: Monitor },
-                  { id: 'light', label: 'Claro', icon: Sun },
-                  { id: 'dark', label: 'Oscuro', icon: Moon },
+                  { id: 'light', label: 'Pergamino', icon: Sun },
+                  { id: 'dark', label: 'Nocturna', icon: Moon },
                 ] as { id: ThemePreference; label: string; icon: typeof Sun }[]
               ).map((item) => {
                 const Icon = item.icon;
@@ -173,13 +172,11 @@ export function SettingsView({
                     key={item.id}
                     type="button"
                     onClick={() => onUpdateSettings({ theme: item.id })}
-                    className={`tile-btn-sm flex min-h-11 items-center justify-center gap-1.5 py-2 text-xs font-bold ${
-                      active
-                        ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-ink)]'
-                        : 'bg-[var(--bg-secondary)] text-[var(--ink)]'
+                    className={`flex min-h-11 items-center justify-center gap-1.5 py-2 text-xs font-bold ${
+                      active ? 'wood-btn' : 'parchment-btn'
                     }`}
                   >
-                    <Icon className="h-4 w-4" strokeWidth={2.25} />
+                    <Icon className="h-4 w-4" strokeWidth={2.1} />
                     {item.label}
                   </button>
                 );
@@ -187,18 +184,18 @@ export function SettingsView({
             </div>
           </div>
 
-          <div className="tile-panel flex items-center justify-between gap-3 p-3.5">
+          <div className="tavern-panel flex items-center justify-between gap-3 p-3.5">
             <div className="flex items-start gap-3">
-              <Lightbulb className="mt-0.5 h-5 w-5 text-[var(--accent-ochre)]" strokeWidth={2.25} />
+              <CandleIcon className="mt-0.5 h-5 w-5 text-[var(--accent-gold)]" />
               <div>
                 <p className="text-sm font-bold text-[var(--ink)]">
-                  Mantener pantalla encendida
+                  Mantener encendida
                 </p>
                 <p className="text-xs font-medium text-[var(--ink-muted)]">
                   {wakeLockSupported
                     ? wakeLockActive
-                      ? 'Activa ahora mediante Screen Wake Lock API.'
-                      : 'Evita que el móvil se bloquee durante la partida.'
+                      ? 'Vela encendida (Screen Wake Lock activo).'
+                      : 'Evita que el móvil se apague durante la partida.'
                     : 'Este navegador no soporta Screen Wake Lock API.'}
                 </p>
               </div>
@@ -209,37 +206,37 @@ export function SettingsView({
               aria-checked={settings.keepScreenAwake}
               disabled={!wakeLockSupported}
               onClick={() => onUpdateSettings({ keepScreenAwake: !settings.keepScreenAwake })}
-              className={`relative h-8 w-14 shrink-0 rounded-lg border-2 border-[var(--border-tile)] transition disabled:opacity-40 ${
-                settings.keepScreenAwake ? 'bg-[var(--accent-primary)]' : 'bg-[var(--bg-tile)]'
+              className={`relative h-8 w-14 shrink-0 rounded-lg border border-[var(--border-strong)] transition disabled:opacity-40 ${
+                settings.keepScreenAwake ? 'bg-[var(--accent-forest)]' : 'bg-[var(--bg-tile)]'
               }`}
             >
               <span
-                className={`absolute top-1 left-1 h-5 w-5 rounded-sm border border-[var(--border-tile)] bg-[var(--accent-ochre)] transition-transform ${
+                className={`absolute top-1 left-1 h-5.5 w-5.5 rounded-md border border-[#2A211B]/50 bg-[var(--accent-gold)] transition-transform ${
                   settings.keepScreenAwake ? 'translate-x-6' : ''
                 }`}
               />
             </button>
           </div>
 
-          <div className="tile-panel flex items-center justify-between gap-3 p-3.5">
+          <div className="tavern-panel flex items-center justify-between gap-3 p-3.5">
             <div className="flex items-start gap-3">
               {settings.soundEnabled ? (
                 <Volume2
-                  className="mt-0.5 h-5 w-5 text-[var(--accent-primary)]"
-                  strokeWidth={2.25}
+                  className="mt-0.5 h-5 w-5 text-[var(--accent-forest)] dark:text-[var(--accent-gold)]"
+                  strokeWidth={2.1}
                 />
               ) : (
                 <VolumeX
                   className="mt-0.5 h-5 w-5 text-[var(--ink-muted)]"
-                  strokeWidth={2.25}
+                  strokeWidth={2.1}
                 />
               )}
               <div>
                 <p className="text-sm font-bold text-[var(--ink)]">
-                  Sonido de madera offline
+                  Sonido de madera
                 </p>
                 <p className="text-xs font-medium text-[var(--ink-muted)]">
-                  Toc seco de madera al puntuar, chasquido al lanzar dados y aviso de reloj.
+                  Toc orgánico de roble al puntuar, traqueteo de dados y aviso de reloj.
                 </p>
               </div>
             </div>
@@ -248,12 +245,12 @@ export function SettingsView({
               role="switch"
               aria-checked={settings.soundEnabled}
               onClick={() => onUpdateSettings({ soundEnabled: !settings.soundEnabled })}
-              className={`relative h-8 w-14 shrink-0 rounded-lg border-2 border-[var(--border-tile)] transition ${
-                settings.soundEnabled ? 'bg-[var(--accent-primary)]' : 'bg-[var(--bg-tile)]'
+              className={`relative h-8 w-14 shrink-0 rounded-lg border border-[var(--border-strong)] transition ${
+                settings.soundEnabled ? 'bg-[var(--accent-forest)]' : 'bg-[var(--bg-tile)]'
               }`}
             >
               <span
-                className={`absolute top-1 left-1 h-5 w-5 rounded-sm border border-[var(--border-tile)] bg-[var(--accent-ochre)] transition-transform ${
+                className={`absolute top-1 left-1 h-5.5 w-5.5 rounded-md border border-[#2A211B]/50 bg-[var(--accent-gold)] transition-transform ${
                   settings.soundEnabled ? 'translate-x-6' : ''
                 }`}
               />
@@ -261,12 +258,12 @@ export function SettingsView({
           </div>
 
           {/* Instalación PWA */}
-          <div className="tile-panel p-3.5">
+          <div className="tavern-panel p-3.5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <Smartphone
-                  className="h-5 w-5 text-[var(--accent-primary)]"
-                  strokeWidth={2.25}
+                  className="h-5 w-5 text-[var(--accent-forest)] dark:text-[var(--accent-gold)]"
+                  strokeWidth={2.1}
                 />
                 <div>
                   <p className="text-sm font-bold text-[var(--ink)]">
@@ -287,7 +284,7 @@ export function SettingsView({
                 <button
                   type="button"
                   onClick={onPromptInstall}
-                  className="tile-btn-sm shrink-0 bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-extrabold text-[var(--accent-primary-ink)]"
+                  className="forest-btn shrink-0 px-3 py-1.5 text-xs font-extrabold"
                 >
                   Instalar
                 </button>
@@ -297,7 +294,7 @@ export function SettingsView({
         </section>
 
         {/* Copia de seguridad JSON */}
-        <section className="tile-card space-y-4 p-5">
+        <section className="tavern-card space-y-4 p-5">
           <h3 className="font-display text-base font-bold text-[var(--ink)]">
             Copia de seguridad y sincronización (.json)
           </h3>
@@ -307,7 +304,7 @@ export function SettingsView({
             historial entre el móvil y el ordenador.
           </p>
 
-          <div className="tile-panel grid grid-cols-3 gap-2 p-3 text-center">
+          <div className="tavern-panel grid grid-cols-3 gap-2 p-3 text-center">
             <div>
               <p className="text-lg font-extrabold text-[var(--ink)] tabular-nums">
                 {players.length}
@@ -332,18 +329,18 @@ export function SettingsView({
             <button
               type="button"
               onClick={handleExport}
-              className="tile-btn inline-flex min-h-12 items-center justify-center gap-2 bg-[var(--accent-primary)] px-4 py-3 text-xs font-extrabold text-[var(--accent-primary-ink)]"
+              className="forest-btn inline-flex min-h-12 items-center justify-center gap-2 px-4 py-3 text-xs font-extrabold"
             >
-              <Download className="h-4 w-4" strokeWidth={2.25} />
+              <Download className="h-4 w-4" strokeWidth={2.1} />
               Exportar copia (.json)
             </button>
 
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="tile-btn inline-flex min-h-12 items-center justify-center gap-2 bg-[var(--bg-secondary)] px-4 py-3 text-xs font-extrabold text-[var(--ink)]"
+              className="parchment-btn inline-flex min-h-12 items-center justify-center gap-2 px-4 py-3 text-xs font-extrabold"
             >
-              <Upload className="h-4 w-4" strokeWidth={2.25} />
+              <Upload className="h-4 w-4" strokeWidth={2.1} />
               Importar copia (.json)
             </button>
             <input
@@ -357,10 +354,10 @@ export function SettingsView({
 
           {backupMessage && (
             <p
-              className={`rounded-lg border-2 border-[var(--border-tile)] px-3 py-2 text-xs font-bold text-[var(--ink)] ${
+              className={`rounded-lg border px-3 py-2 text-xs font-bold text-[var(--ink)] ${
                 backupMessage.type === 'ok'
-                  ? 'bg-[var(--accent-primary)]/20'
-                  : 'bg-[var(--accent-warm)]/25'
+                  ? 'border-[var(--accent-forest)]/50 bg-[var(--accent-forest)]/15'
+                  : 'border-[var(--accent-crimson)]/50 bg-[var(--accent-crimson)]/15'
               }`}
             >
               {backupMessage.text}
@@ -368,7 +365,7 @@ export function SettingsView({
           )}
 
           {pendingBackup && (
-            <div className="tile-panel p-4">
+            <div className="tavern-panel p-4">
               <p className="font-display text-sm font-bold text-[var(--ink)]">
                 Archivo listo para importar
               </p>
@@ -380,15 +377,15 @@ export function SettingsView({
                 <button
                   type="button"
                   onClick={() => confirmImport('merge')}
-                  className="tile-btn-sm inline-flex items-center gap-1 bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-extrabold text-[var(--accent-primary-ink)]"
+                  className="forest-btn inline-flex items-center gap-1 px-3 py-1.5 text-xs font-extrabold"
                 >
-                  <Check className="h-3.5 w-3.5" strokeWidth={2.25} />
+                  <Check className="h-3.5 w-3.5" strokeWidth={2.1} />
                   Combinar sin borrar
                 </button>
                 <button
                   type="button"
                   onClick={() => confirmImport('replace')}
-                  className="tile-btn-sm bg-[var(--accent-warm)] px-3 py-1.5 text-xs font-extrabold text-[var(--accent-warm-ink)]"
+                  className="crimson-btn px-3 py-1.5 text-xs font-extrabold"
                 >
                   Reemplazar todo
                 </button>
@@ -406,12 +403,12 @@ export function SettingsView({
       </div>
 
       {/* Gestión de perfiles reutilizables */}
-      <section className="tile-card p-5">
+      <section className="tavern-card p-5">
         <h3 className="font-display mb-3 text-base font-bold text-[var(--ink)]">
           Fichas guardadas de jugadores ({players.length})
         </h3>
 
-        <div className="tile-panel mb-4 space-y-3 p-3.5">
+        <div className="tavern-panel mb-4 space-y-3 p-3.5">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <input
               type="text"
@@ -424,19 +421,19 @@ export function SettingsView({
                 }
               }}
               placeholder="Añadir jugador habitual..."
-              className="tile-input flex-1 bg-[var(--bg-tile)] px-3.5 py-2.5 text-sm font-bold"
+              className="tavern-input flex-1 bg-[var(--bg-tile)] px-3.5 py-2.5 text-sm font-bold"
             />
             <button
               type="button"
               onClick={handleAddPlayer}
-              className="tile-btn inline-flex min-h-12 items-center justify-center gap-1.5 bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-extrabold text-[var(--accent-primary-ink)]"
+              className="wood-btn inline-flex min-h-12 items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-extrabold"
             >
-              <UserPlus className="h-4 w-4" strokeWidth={2.25} />
+              <UserPlus className="h-4 w-4" strokeWidth={2.1} />
               Guardar ficha
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-1.5">
               {PLAYER_COLORS.map((c) => (
                 <button
@@ -445,9 +442,9 @@ export function SettingsView({
                   onClick={() => setNewPlayerColor(c.hex)}
                   aria-label={c.name}
                   title={c.name}
-                  className={`h-7 w-7 rounded-md border-2 border-[var(--border-tile)] transition ${
+                  className={`h-7 w-7 rounded-md border border-[#2A211B]/70 transition ${
                     newPlayerColor === c.hex
-                      ? 'scale-110 shadow-[0_2px_0_var(--shadow-tile)] ring-2 ring-[var(--accent-ochre)]'
+                      ? 'scale-110 ring-2 ring-[var(--accent-gold)] ring-offset-1 ring-offset-[var(--bg-secondary)]'
                       : 'opacity-85 hover:opacity-100'
                   }`}
                   style={{ backgroundColor: c.hex }}
@@ -455,29 +452,34 @@ export function SettingsView({
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              {PLAYER_TOKEN_SHAPES.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setNewPlayerShape(s.id)}
-                  title={s.label}
-                  aria-label={`Silueta ${s.label}`}
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg border-2 transition ${
-                    newPlayerShape === s.id
-                      ? 'border-[var(--border-tile)] bg-[var(--bg-tile)] shadow-[0_2px_0_var(--shadow-tile)]'
-                      : 'border-transparent bg-[var(--bg-tile)]/45 opacity-75 hover:opacity-100'
-                  }`}
-                >
-                  <PlayerToken color={newPlayerColor} shape={s.id} size="sm" />
-                </button>
-              ))}
+            <div className="space-y-1.5">
+              <span className="block text-[11px] font-bold text-[var(--ink-muted)]">
+                Figura ({PLAYER_TOKEN_SHAPES.find((s) => s.id === newPlayerShape)?.label}):
+              </span>
+              <div className="grid grid-cols-4 gap-1.5 sm:max-w-md sm:grid-cols-8">
+                {PLAYER_TOKEN_SHAPES.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setNewPlayerShape(s.id)}
+                    title={s.label}
+                    aria-label={s.label}
+                    className={`flex h-10 items-center justify-center rounded-lg border transition ${
+                      newPlayerShape === s.id
+                        ? 'border-[#8A5F16] bg-[var(--accent-gold)]/25 ring-2 ring-[var(--accent-gold)] shadow-xs'
+                        : 'border-[var(--border-tile)] bg-[var(--bg-tile)]/55 opacity-80 hover:opacity-100'
+                    }`}
+                  >
+                    <PlayerToken color={newPlayerColor} shape={s.id} size="sm" />
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
         {players.length === 0 ? (
-          <p className="tile-panel border-dashed p-4 text-center text-xs font-medium text-[var(--ink-muted)]">
+          <p className="tavern-panel border-dashed p-4 text-center text-xs font-medium text-[var(--ink-muted)]">
             No tienes perfiles guardados todavía. Crea los de tu grupo habitual para no escribirlos en cada partida.
           </p>
         ) : (
@@ -485,19 +487,21 @@ export function SettingsView({
             {players.map((p) => (
               <div
                 key={p.id}
-                className="flex items-center justify-between gap-2 rounded-lg border-2 border-[var(--border-tile)] bg-[var(--bg-secondary)]/55 px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-tile)] bg-[var(--bg-secondary)]/55 px-3 py-2"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <PlayerToken color={p.color} shape={p.tokenShape} size="sm" />
-                  <span className="truncate text-sm font-bold text-[var(--ink)]">{p.name}</span>
+                  <span className="font-display truncate text-sm font-bold text-[var(--ink)]">
+                    {p.name}
+                  </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => onDeletePlayer(p.id)}
                   aria-label={`Eliminar perfil ${p.name}`}
-                  className="rounded-lg p-2 text-[var(--accent-warm)] hover:bg-[var(--bg-tile)]"
+                  className="rounded-lg p-2 text-[var(--accent-crimson)] hover:bg-[var(--bg-tile)]"
                 >
-                  <Trash2 className="h-4 w-4" strokeWidth={2.25} />
+                  <Trash2 className="h-4 w-4" strokeWidth={2.1} />
                 </button>
               </div>
             ))}

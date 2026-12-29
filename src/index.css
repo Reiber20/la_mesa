@@ -5,38 +5,54 @@
 @layer base {
   :root {
     color-scheme: light;
-    --bg-table: #F4EFE6;
-    --bg-tile: #FFFDF9;
-    --bg-secondary: #EAE2D3;
-    --ink: #24211E;
-    --ink-muted: #6A6259;
-    --border-tile: #24211E;
-    --shadow-tile: #24211E;
-    --accent-primary: #2E6F65;
-    --accent-primary-ink: #FFFDF9;
-    --accent-warm: #D95D39;
-    --accent-warm-ink: #FFFDF9;
-    --accent-ochre: #E2A832;
-    --accent-ochre-ink: #24211E;
+    --bg-table: #F3ECDF;
+    --bg-tile: #FBF8F1;
+    --bg-secondary: #EDE4D3;
+    --ink: #2A211B;
+    --ink-muted: #6B5D51;
+    --border-tile: #D4C8B4;
+    --border-strong: #B8A891;
+    --wood-btn: #825638;
+    --wood-btn-hover: #734A2F;
+    --wood-shadow: #4E321F;
+    --wood-ink: #FAF5EB;
+    --nav-bg: #3D271A;
+    --nav-active: #E0A943;
+    --nav-active-ink: #2A211B;
+    --nav-muted: #C8B9A6;
+    --accent-gold: #D99B30;
+    --accent-gold-ink: #2A211B;
+    --accent-forest: #2F5D4A;
+    --accent-forest-ink: #FAF5EB;
+    --accent-crimson: #B84A39;
+    --accent-crimson-ink: #FAF5EB;
     --font-display: 'Bitter', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
   }
 
   .dark {
     color-scheme: dark;
-    --bg-table: #1B1F23;
-    --bg-tile: #262C33;
-    --bg-secondary: #313842;
-    --ink: #F3EDE2;
-    --ink-muted: #A8A298;
-    --border-tile: #4B5563;
-    --shadow-tile: #0E1114;
-    --accent-primary: #449A8C;
-    --accent-primary-ink: #13171A;
-    --accent-warm: #E07A5F;
-    --accent-warm-ink: #13171A;
-    --accent-ochre: #E9B949;
-    --accent-ochre-ink: #1B1F23;
+    --bg-table: #1B1613;
+    --bg-tile: #261F1B;
+    --bg-secondary: #322923;
+    --ink: #F2E9DC;
+    --ink-muted: #B6A797;
+    --border-tile: #42352C;
+    --border-strong: #58473B;
+    --wood-btn: #6E472D;
+    --wood-btn-hover: #7E5235;
+    --wood-shadow: #382214;
+    --wood-ink: #FAF5EB;
+    --nav-bg: #120E0C;
+    --nav-active: #E3AA42;
+    --nav-active-ink: #1B1613;
+    --nav-muted: #A99A88;
+    --accent-gold: #E3AA42;
+    --accent-gold-ink: #1B1613;
+    --accent-forest: #387059;
+    --accent-forest-ink: #FAF5EB;
+    --accent-crimson: #C75948;
+    --accent-crimson-ink: #FAF5EB;
   }
 
   html,
@@ -62,13 +78,13 @@
   }
 }
 
-/* Textura sutil de papel / cartón troquelado 100% offline */
+/* Textura sutil de grano de pergamino 100% offline */
 .paper-grain-overlay {
   position: fixed;
   inset: 0;
   z-index: 60;
   pointer-events: none;
-  opacity: 0.035;
+  opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   background-repeat: repeat;
 }
@@ -77,71 +93,155 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Componentes físicos estilo loseta de cartón (2px borde + sombra sólida sin blur) */
-.tile-card {
-  border-radius: 0.75rem;
-  border: 2px solid var(--border-tile);
+/* Tarjetas y paneles estilo pergamino limpio con borde fino de 1.5px y sombra suave */
+.tavern-card {
+  border-radius: 0.875rem;
+  border: 1.5px solid var(--border-tile);
   background-color: var(--bg-tile);
-  box-shadow: 0 4px 0 var(--shadow-tile);
+  box-shadow: 0 3px 10px rgba(42, 33, 27, 0.07), 0 1px 2px rgba(42, 33, 27, 0.05);
 }
 
-.tile-panel {
+.dark .tavern-card {
+  box-shadow: 0 4px 14px rgba(10, 8, 6, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.tavern-panel {
   border-radius: 0.75rem;
-  border: 2px solid var(--border-tile);
+  border: 1.5px solid var(--border-tile);
   background-color: var(--bg-secondary);
 }
 
-.tile-btn {
-  border-radius: 0.5rem;
-  border: 2px solid var(--border-tile);
-  box-shadow: 0 3px 0 var(--shadow-tile);
+/* Botones táctiles de madera (roble cálido con relieve inferior) */
+.wood-btn {
+  border-radius: 0.625rem;
+  border: 1.5px solid var(--wood-shadow);
+  background-color: var(--wood-btn);
+  color: var(--wood-ink);
+  box-shadow: 0 2px 0 var(--wood-shadow);
   transition: transform 75ms ease, box-shadow 75ms ease, background-color 120ms ease;
 }
 
-.tile-btn:hover:not(:disabled) {
-  filter: brightness(0.98);
+.wood-btn:hover:not(:disabled) {
+  background-color: var(--wood-btn-hover);
 }
 
-.tile-btn:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: none;
-}
-
-.tile-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.tile-btn-sm {
-  border-radius: 0.5rem;
-  border: 2px solid var(--border-tile);
-  box-shadow: 0 2px 0 var(--shadow-tile);
-  transition: transform 75ms ease, box-shadow 75ms ease;
-}
-
-.tile-btn-sm:active:not(:disabled) {
+.wood-btn:active:not(:disabled) {
   transform: translateY(2px);
   box-shadow: none;
 }
 
-.tile-btn-sm:disabled {
+.wood-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.tile-input {
-  border-radius: 0.5rem;
-  border: 2px solid var(--border-tile);
-  background-color: var(--bg-secondary);
-  color: var(--ink);
-  transition: background-color 120ms ease;
+/* Botones de confirmación verde bosque / oro / pergamino */
+.forest-btn {
+  border-radius: 0.625rem;
+  border: 1.5px solid #1E3E31;
+  background-color: var(--accent-forest);
+  color: var(--accent-forest-ink);
+  box-shadow: 0 2px 0 #1E3E31;
+  transition: transform 75ms ease, box-shadow 75ms ease, filter 120ms ease;
 }
 
-.tile-input::placeholder {
+.forest-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.forest-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.forest-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gold-btn {
+  border-radius: 0.625rem;
+  border: 1.5px solid #8A5F16;
+  background-color: var(--accent-gold);
+  color: var(--accent-gold-ink);
+  box-shadow: 0 2px 0 #8A5F16;
+  transition: transform 75ms ease, box-shadow 75ms ease, filter 120ms ease;
+}
+
+.gold-btn:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.gold-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.gold-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.crimson-btn {
+  border-radius: 0.625rem;
+  border: 1.5px solid #752B20;
+  background-color: var(--accent-crimson);
+  color: var(--accent-crimson-ink);
+  box-shadow: 0 2px 0 #752B20;
+  transition: transform 75ms ease, box-shadow 75ms ease, filter 120ms ease;
+}
+
+.crimson-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.crimson-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.crimson-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.parchment-btn {
+  border-radius: 0.625rem;
+  border: 1.5px solid var(--border-strong);
+  background-color: var(--bg-secondary);
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--border-strong);
+  transition: transform 75ms ease, box-shadow 75ms ease, background-color 120ms ease;
+}
+
+.parchment-btn:hover:not(:disabled) {
+  background-color: var(--bg-tile);
+}
+
+.parchment-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.parchment-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tavern-input {
+  border-radius: 0.625rem;
+  border: 1.5px solid var(--border-tile);
+  background-color: var(--bg-secondary);
+  color: var(--ink);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.tavern-input::placeholder {
   color: var(--ink-muted);
 }
 
-.tile-input:focus {
+.tavern-input:focus {
+  border-color: var(--accent-gold);
   background-color: var(--bg-tile);
   outline: none;
 }
@@ -158,7 +258,7 @@
   }
   100% {
     opacity: 0;
-    transform: translateY(-28px) scale(1);
+    transform: translateY(-26px) scale(1);
   }
 }
 
@@ -177,10 +277,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(106, 98, 89, 0.4);
+  background: rgba(107, 93, 81, 0.35);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(106, 98, 89, 0.65);
+  background: rgba(107, 93, 81, 0.6);
 }

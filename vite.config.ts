@@ -19,7 +19,7 @@ export default defineConfig({
       ],
       manifest: {
         id: '/',
-        name: 'La Mesa — Marcador de Juegos de Mesa',
+        name: 'La Mesa',
         short_name: 'La Mesa',
         description:
           'Aplicación offline para llevar puntuaciones, hojas dedicadas, reloj de ajedrez y herramientas de mesa.',
@@ -28,8 +28,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'any',
-        theme_color: '#2E6F65',
-        background_color: '#F4EFE6',
+        theme_color: '#3D271A',
+        background_color: '#F3ECDF',
         categories: ['games', 'utilities'],
         icons: [
           {

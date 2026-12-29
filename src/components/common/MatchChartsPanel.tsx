@@ -61,16 +61,16 @@ export function MatchChartsPanel({
   const ranked = rankPlayers(match.players, match.winCondition);
 
   return (
-    <section className="tile-card p-4">
+    <section className="tavern-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           disabled={!collapsible}
           onClick={() => collapsible && setIsOpen((o) => !o)}
-          className="flex items-center gap-2 text-left disabled:cursor-default"
+          className="flex items-center gap-2.5 text-left disabled:cursor-default"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[var(--border-tile)] bg-[var(--accent-ochre)] text-[var(--accent-ochre-ink)]">
-            <TrendingUp className="h-4 w-4" strokeWidth={2.25} />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#8A5F16] bg-[var(--accent-gold)] text-[var(--accent-gold-ink)]">
+            <TrendingUp className="h-4 w-4" strokeWidth={2.1} />
           </div>
           <div>
             <h3 className="font-display text-sm font-bold text-[var(--ink)]">{title}</h3>
@@ -81,9 +81,9 @@ export function MatchChartsPanel({
           {collapsible && (
             <span className="ml-1 rounded-md p-1 text-[var(--ink-muted)]">
               {isOpen ? (
-                <ChevronUp className="h-4 w-4" strokeWidth={2.25} />
+                <ChevronUp className="h-4 w-4" strokeWidth={2.1} />
               ) : (
-                <ChevronDown className="h-4 w-4" strokeWidth={2.25} />
+                <ChevronDown className="h-4 w-4" strokeWidth={2.1} />
               )}
             </span>
           )}
@@ -91,7 +91,7 @@ export function MatchChartsPanel({
 
         {isOpen && (
           <div
-            className="tile-panel grid w-full grid-cols-4 gap-1 p-1 sm:w-auto"
+            className="tavern-panel grid w-full grid-cols-4 gap-1 p-1 sm:w-auto"
             role="tablist"
             aria-label="Tipo de gráfica"
           >
@@ -107,11 +107,11 @@ export function MatchChartsPanel({
                   onClick={() => selectChartType(tab.id)}
                   className={`flex items-center justify-center gap-1 rounded-md px-1.5 py-1.5 text-[11px] font-bold transition sm:px-2.5 ${
                     active
-                      ? 'border border-[var(--border-tile)] bg-[var(--accent-primary)] text-[var(--accent-primary-ink)] shadow-[0_1px_0_var(--shadow-tile)]'
+                      ? 'bg-[var(--wood-btn)] text-[var(--wood-ink)] shadow-xs'
                       : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.25} />
+                  <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.1} />
                   <span className="truncate">{tab.label}</span>
                 </button>
               );
@@ -138,15 +138,20 @@ export function MatchChartsPanel({
           {chartType === 'donut' && <DonutShareSvgChart match={match} />}
 
           {/* Leyenda compartida */}
-          <div className="flex flex-wrap gap-2">
-            {ranked.map(({ player, rank }) => (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {ranked.map(({ player, rank, isLeader }) => (
               <span
                 key={player.id}
-                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[var(--border-tile)] bg-[var(--bg-secondary)]/65 px-2.5 py-1 text-xs font-bold text-[var(--ink)] tabular-nums"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-tile)] bg-[var(--bg-secondary)] px-2.5 py-1 text-xs font-bold text-[var(--ink)] tabular-nums"
               >
                 <span className="text-[var(--ink-muted)]">{rank}.º</span>
-                <PlayerToken color={player.color} shape={player.tokenShape} size="xs" />
-                <span>{player.name}</span>
+                <PlayerToken
+                  color={player.color}
+                  shape={player.tokenShape}
+                  isLeader={isLeader}
+                  size="xs"
+                />
+                <span className="font-display">{player.name}</span>
                 <strong className="font-extrabold">({player.score})</strong>
               </span>
             ))}
@@ -196,7 +201,7 @@ function TimelineSvgChart({
   const stepLabelEvery = maxPointsCount > 10 ? Math.ceil(maxPointsCount / 8) : 1;
 
   return (
-    <div className="tile-panel w-full overflow-hidden p-3">
+    <div className="tavern-panel w-full overflow-hidden p-3">
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="h-auto w-full"
@@ -212,10 +217,10 @@ function TimelineSvgChart({
                 y1={y}
                 x2={width - padRight}
                 y2={y}
-                stroke="var(--border-tile)"
-                strokeOpacity={0.28}
+                stroke="var(--border-strong)"
+                strokeOpacity={0.4}
                 strokeDasharray="5 5"
-                strokeWidth={1.5}
+                strokeWidth={1.2}
               />
               <text
                 x={padLeft - 8}
@@ -230,7 +235,6 @@ function TimelineSvgChart({
           );
         })}
 
-        {/* Línea de meta si existe */}
         {targetScore !== undefined && (
           <g>
             <line
@@ -238,7 +242,7 @@ function TimelineSvgChart({
               y1={yFor(targetScore)}
               x2={width - padRight}
               y2={yFor(targetScore)}
-              stroke="var(--accent-ochre)"
+              stroke="var(--accent-gold)"
               strokeDasharray="6 4"
               strokeWidth={2}
             />
@@ -254,11 +258,9 @@ function TimelineSvgChart({
           </g>
         )}
 
-        {/* Etiquetas eje X */}
         {Array.from({ length: maxPointsCount }).map((_, idx) => {
           if (idx !== 0 && idx !== maxPointsCount - 1 && idx % stepLabelEvery !== 0) return null;
-          const label =
-            idx === 0 ? 'Ini' : mode === 'rounds' ? `R${idx}` : `#${idx}`;
+          const label = idx === 0 ? 'Ini' : mode === 'rounds' ? `R${idx}` : `#${idx}`;
           return (
             <text
               key={idx}
@@ -273,7 +275,6 @@ function TimelineSvgChart({
           );
         })}
 
-        {/* Áreas rellenas */}
         {isArea &&
           series.map((s) => {
             const firstX = xFor(0);
@@ -290,7 +291,6 @@ function TimelineSvgChart({
             );
           })}
 
-        {/* Líneas y nodos */}
         {series.map((s) => {
           const pointsAttr = s.points.map((val, idx) => `${xFor(idx)},${yFor(val)}`).join(' ');
           return (
@@ -298,7 +298,7 @@ function TimelineSvgChart({
               <polyline
                 fill="none"
                 stroke={s.color}
-                strokeWidth="3.5"
+                strokeWidth="3.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 points={pointsAttr}
@@ -310,8 +310,8 @@ function TimelineSvgChart({
                   cy={yFor(val)}
                   r={s.points.length > 14 ? '3.5' : '4.5'}
                   fill={s.color}
-                  stroke="#24211E"
-                  strokeWidth="2"
+                  stroke="#2A211B"
+                  strokeWidth="1.6"
                 />
               ))}
             </g>
@@ -356,14 +356,13 @@ function BarComparisonSvgChart({
   const barW = Math.min(54, Math.max(18, slotW * 0.58));
 
   return (
-    <div className="tile-panel w-full overflow-hidden p-3">
+    <div className="tavern-panel w-full overflow-hidden p-3">
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="h-auto w-full"
         role="img"
         aria-label="Gráfica de barras comparativa de puntuaciones"
       >
-        {/* Líneas guía */}
         {[minVal, 0, maxVal]
           .filter((v, i, arr) => arr.indexOf(v) === i)
           .map((tick) => {
@@ -375,10 +374,10 @@ function BarComparisonSvgChart({
                   y1={y}
                   x2={width - padRight}
                   y2={y}
-                  stroke="var(--border-tile)"
-                  strokeOpacity={tick === 0 ? 0.6 : 0.25}
+                  stroke="var(--border-strong)"
+                  strokeOpacity={tick === 0 ? 0.65 : 0.35}
                   strokeDasharray={tick === 0 ? undefined : '5 5'}
-                  strokeWidth={tick === 0 ? 2 : 1.5}
+                  strokeWidth={tick === 0 ? 1.8 : 1.2}
                 />
                 <text
                   x={padLeft - 8}
@@ -400,7 +399,7 @@ function BarComparisonSvgChart({
               y1={yFor(targetScore)}
               x2={width - padRight}
               y2={yFor(targetScore)}
-              stroke="var(--accent-ochre)"
+              stroke="var(--accent-gold)"
               strokeDasharray="6 4"
               strokeWidth={2}
             />
@@ -433,8 +432,8 @@ function BarComparisonSvgChart({
                 height={rectH}
                 rx="5"
                 fill={p.color}
-                stroke="#24211E"
-                strokeWidth="2"
+                stroke="#2A211B"
+                strokeWidth="1.6"
               />
               <text
                 x={cx}
@@ -468,7 +467,7 @@ function DonutShareSvgChart({ match }: { match: Match }) {
 
   if (totalPositive <= 0) {
     return (
-      <div className="tile-panel flex h-44 items-center justify-center p-4 text-center">
+      <div className="tavern-panel flex h-44 items-center justify-center p-4 text-center">
         <p className="text-xs font-bold text-[var(--ink-muted)]">
           Suma puntos positivos para visualizar el reparto circular entre jugadores.
         </p>
@@ -493,7 +492,7 @@ function DonutShareSvgChart({ match }: { match: Match }) {
   let currentAngle = 0;
 
   return (
-    <div className="tile-panel flex flex-col items-center justify-center gap-4 p-4 sm:flex-row sm:justify-around">
+    <div className="tavern-panel flex flex-col items-center justify-center gap-4 p-4 sm:flex-row sm:justify-around">
       <svg
         width={size}
         height={size}
@@ -508,16 +507,16 @@ function DonutShareSvgChart({ match }: { match: Match }) {
               cy={cy}
               r={outerR}
               fill={positivePlayers[0].color}
-              stroke="#24211E"
-              strokeWidth="2.2"
+              stroke="#2A211B"
+              strokeWidth="1.75"
             />
             <circle
               cx={cx}
               cy={cy}
               r={innerR}
               fill="var(--bg-tile)"
-              stroke="#24211E"
-              strokeWidth="2.2"
+              stroke="#2A211B"
+              strokeWidth="1.75"
             />
           </g>
         ) : (
@@ -546,20 +545,15 @@ function DonutShareSvgChart({ match }: { match: Match }) {
                 key={p.id}
                 d={d}
                 fill={p.color}
-                stroke="#24211E"
-                strokeWidth="2.2"
+                stroke="#2A211B"
+                strokeWidth="1.75"
                 strokeLinejoin="round"
               />
             );
           })
         )}
 
-        <circle
-          cx={cx}
-          cy={cy}
-          r={innerR - 2}
-          fill="var(--bg-tile)"
-        />
+        <circle cx={cx} cy={cy} r={innerR - 2} fill="var(--bg-tile)" />
         <text
           x={cx}
           y={cy - 4}
@@ -586,11 +580,11 @@ function DonutShareSvgChart({ match }: { match: Match }) {
           return (
             <div
               key={p.id}
-              className="flex items-center justify-between rounded-lg border border-[var(--border-tile)]/40 bg-[var(--bg-tile)] px-3 py-1.5 text-xs font-bold"
+              className="flex items-center justify-between rounded-lg border border-[var(--border-tile)] bg-[var(--bg-tile)] px-3 py-1.5 text-xs font-bold"
             >
               <span className="flex items-center gap-2 truncate text-[var(--ink)]">
                 <PlayerToken color={p.color} shape={p.tokenShape} size="xs" />
-                <span className="truncate">{p.name}</span>
+                <span className="font-display truncate">{p.name}</span>
               </span>
               <span className="shrink-0 text-[var(--ink)] tabular-nums">
                 {p.score} pts ({pct}%)

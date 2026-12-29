@@ -16,7 +16,8 @@ function getAudioContext(): AudioContext | null {
 }
 
 /**
- * Sintetiza un "toc" seco de ficha de madera sobre tablero sin archivos externos.
+ * Sintetiza un "toc" seco y orgánico de ficha de madera sobre mesa (sin archivos externos).
+ * Más agudo al sumar (pitchBoost > 1) y más grave al restar (pitchBoost < 1).
  */
 export function playWoodTap(enabled = true, pitchBoost = 1): void {
   if (!enabled) return;
@@ -25,29 +26,44 @@ export function playWoodTap(enabled = true, pitchBoost = 1): void {
 
   const now = ctx.currentTime;
 
-  // Cuerpo resonante corto de madera
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = 'triangle';
-  osc.frequency.setValueAtTime(290 * pitchBoost, now);
-  osc.frequency.exponentialRampToValueAtTime(115 * pitchBoost, now + 0.045);
+  // Resonancia cálida de cuerpo de madera
+  const bodyOsc = ctx.createOscillator();
+  const bodyGain = ctx.createGain();
+  bodyOsc.type = 'triangle';
+  bodyOsc.frequency.setValueAtTime(310 * pitchBoost, now);
+  bodyOsc.frequency.exponentialRampToValueAtTime(125 * pitchBoost, now + 0.042);
 
-  gain.gain.setValueAtTime(0.16, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+  bodyGain.gain.setValueAtTime(0.18, now);
+  bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
 
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + 0.055);
+  bodyOsc.connect(bodyGain);
+  bodyGain.connect(ctx.destination);
+  bodyOsc.start(now);
+  bodyOsc.stop(now + 0.052);
+
+  // Armónico corto para sensación seca de golpe en roble
+  const knockOsc = ctx.createOscillator();
+  const knockGain = ctx.createGain();
+  knockOsc.type = 'sine';
+  knockOsc.frequency.setValueAtTime(620 * pitchBoost, now);
+  knockOsc.frequency.exponentialRampToValueAtTime(240 * pitchBoost, now + 0.018);
+
+  knockGain.gain.setValueAtTime(0.09, now);
+  knockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+
+  knockOsc.connect(knockGain);
+  knockGain.connect(ctx.destination);
+  knockOsc.start(now);
+  knockOsc.stop(now + 0.024);
 }
 
 /**
- * Breve chasquido múltiple simulando dados de madera/hueso rodando sobre la mesa.
+ * Breve traqueteo de dados de madera rodando sobre el tablero.
  */
 export function playDiceClatter(enabled = true): void {
   if (!enabled) return;
-  const offsets = [0, 42, 88, 138];
-  const pitches = [1.05, 1.25, 0.92, 1.15];
+  const offsets = [0, 38, 84, 134];
+  const pitches = [1.08, 1.26, 0.92, 1.14];
   offsets.forEach((delayMs, idx) => {
     window.setTimeout(() => {
       playWoodTap(true, pitches[idx]);
@@ -56,7 +72,7 @@ export function playDiceClatter(enabled = true): void {
 }
 
 export function playSoftClick(enabled = true): void {
-  playWoodTap(enabled, 1.1);
+  playWoodTap(enabled, 1.05);
 }
 
 export function playTimerFinishedSound(enabled = true): void {
@@ -65,7 +81,7 @@ export function playTimerFinishedSound(enabled = true): void {
   if (!ctx) return;
 
   const now = ctx.currentTime;
-  const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+  const notes = [523.25, 659.25, 783.99];
 
   notes.forEach((freq, idx) => {
     const osc = ctx.createOscillator();

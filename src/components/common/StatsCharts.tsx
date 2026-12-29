@@ -33,7 +33,7 @@ export function RoundEvolutionChart({ match }: RoundEvolutionChartProps) {
 
   return (
     <div className="space-y-3">
-      <div className="tile-panel w-full overflow-hidden p-3">
+      <div className="tavern-panel w-full overflow-hidden p-3">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="h-auto w-full"
@@ -49,10 +49,10 @@ export function RoundEvolutionChart({ match }: RoundEvolutionChartProps) {
                   y1={y}
                   x2={width - padRight}
                   y2={y}
-                  stroke="var(--border-tile)"
-                  strokeOpacity={0.28}
+                  stroke="var(--border-strong)"
+                  strokeOpacity={0.38}
                   strokeDasharray="5 5"
-                  strokeWidth={1.5}
+                  strokeWidth={1.2}
                 />
                 <text
                   x={padLeft - 8}
@@ -89,7 +89,7 @@ export function RoundEvolutionChart({ match }: RoundEvolutionChartProps) {
                 <polyline
                   fill="none"
                   stroke={s.color}
-                  strokeWidth="3.5"
+                  strokeWidth="3.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   points={pointsAttr}
@@ -101,8 +101,8 @@ export function RoundEvolutionChart({ match }: RoundEvolutionChartProps) {
                     cy={yFor(val)}
                     r="4.5"
                     fill={s.color}
-                    stroke="#24211E"
-                    strokeWidth="2"
+                    stroke="#2A211B"
+                    strokeWidth="1.6"
                   />
                 ))}
               </g>
@@ -117,10 +117,10 @@ export function RoundEvolutionChart({ match }: RoundEvolutionChartProps) {
           return (
             <span
               key={s.playerId}
-              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[var(--border-tile)] bg-[var(--bg-tile)] px-2.5 py-1 text-xs font-bold text-[var(--ink)] tabular-nums"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-tile)] bg-[var(--bg-tile)] px-2.5 py-1 text-xs font-bold text-[var(--ink)] tabular-nums"
             >
               <PlayerToken color={s.color} shape={mp?.tokenShape} size="xs" />
-              {s.name} ({s.points[s.points.length - 1]})
+              <span className="font-display">{s.name}</span> ({s.points[s.points.length - 1]})
             </span>
           );
         })}
@@ -132,7 +132,7 @@ export function RoundEvolutionChart({ match }: RoundEvolutionChartProps) {
 export interface PlayerStatRow {
   name: string;
   color: string;
-  tokenShape?: PlayerTokenShape;
+  tokenShape?: PlayerTokenShape | string;
   games: number;
   wins: number;
   winRate: number;
@@ -150,15 +150,15 @@ export function WinRateBarChart({ rows }: { rows: PlayerStatRow[] }) {
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
             <span className="flex items-center gap-2 font-bold text-[var(--ink)]">
               <PlayerToken color={row.color} shape={row.tokenShape} size="xs" />
-              <span className="truncate">{row.name}</span>
+              <span className="font-display truncate">{row.name}</span>
             </span>
             <span className="font-medium text-[var(--ink-muted)] tabular-nums">
               {row.wins}/{row.games} victorias ({row.winRate}%) · Récord: {row.bestScore}
             </span>
           </div>
-          <div className="h-4 w-full overflow-hidden rounded-lg border-2 border-[var(--border-tile)] bg-[var(--bg-secondary)]">
+          <div className="h-4 w-full overflow-hidden rounded-lg border border-[var(--border-tile)] bg-[var(--bg-secondary)]">
             <div
-              className="h-full border-r-2 border-[var(--border-tile)] transition-all duration-500"
+              className="h-full border-r border-[#2A211B]/40 transition-all duration-500"
               style={{
                 width: `${Math.max(5, row.winRate)}%`,
                 backgroundColor: row.color,

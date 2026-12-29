@@ -60,11 +60,11 @@ export function NumericKeypadModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#24211E]/60 p-0 sm:items-center sm:p-4 dark:bg-[#0E1114]/75"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1B1613]/65 p-0 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="tile-card w-full max-w-sm rounded-b-none p-5 sm:rounded-xl"
+        className="tavern-card w-full max-w-sm rounded-b-none p-5 sm:rounded-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-start justify-between gap-3">
@@ -78,14 +78,14 @@ export function NumericKeypadModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar teclado"
-            className="tile-btn-sm flex h-10 w-10 items-center justify-center bg-[var(--bg-secondary)] text-[var(--ink)]"
+            className="parchment-btn flex h-10 w-10 items-center justify-center"
           >
-            <X className="h-5 w-5" strokeWidth={2.25} />
+            <X className="h-5 w-5" strokeWidth={2.1} />
           </button>
         </div>
 
         {/* Selector de modo */}
-        <div className="tile-panel mb-3 grid grid-cols-2 gap-1.5 p-1">
+        <div className="tavern-panel mb-3 grid grid-cols-2 gap-1.5 p-1">
           <button
             type="button"
             onClick={() => {
@@ -95,7 +95,7 @@ export function NumericKeypadModal({
             }}
             className={`rounded-md py-2 text-xs font-bold transition ${
               mode === 'delta'
-                ? 'border-2 border-[var(--border-tile)] bg-[var(--bg-tile)] text-[var(--ink)] shadow-[0_2px_0_var(--shadow-tile)]'
+                ? 'border border-[var(--border-strong)] bg-[var(--bg-tile)] text-[var(--ink)] shadow-xs'
                 : 'text-[var(--ink-muted)]'
             }`}
           >
@@ -110,7 +110,7 @@ export function NumericKeypadModal({
             }}
             className={`rounded-md py-2 text-xs font-bold transition ${
               mode === 'set'
-                ? 'border-2 border-[var(--border-tile)] bg-[var(--bg-tile)] text-[var(--ink)] shadow-[0_2px_0_var(--shadow-tile)]'
+                ? 'border border-[var(--border-strong)] bg-[var(--bg-tile)] text-[var(--ink)] shadow-xs'
                 : 'text-[var(--ink-muted)]'
             }`}
           >
@@ -119,7 +119,7 @@ export function NumericKeypadModal({
         </div>
 
         {/* Pantalla de cálculo */}
-        <div className="tile-panel mb-4 px-4 py-3 text-right">
+        <div className="tavern-panel mb-4 px-4 py-3 text-right">
           <div className="flex items-center justify-between text-xs font-medium text-[var(--ink-muted)]">
             <span className="tabular-nums">Actual: {currentValue}</span>
             <span>
@@ -142,7 +142,7 @@ export function NumericKeypadModal({
               key={digit}
               type="button"
               onClick={() => appendDigit(digit)}
-              className="tile-btn flex h-13 items-center justify-center bg-[var(--bg-secondary)] text-xl font-extrabold text-[var(--ink)] tabular-nums"
+              className="wood-btn flex h-13 items-center justify-center text-xl font-extrabold tabular-nums"
             >
               {digit}
             </button>
@@ -152,7 +152,7 @@ export function NumericKeypadModal({
             type="button"
             disabled={!allowNegative && mode === 'set'}
             onClick={() => setNegative((prev) => !prev)}
-            className="tile-btn flex h-13 items-center justify-center bg-[var(--accent-ochre)] text-lg font-extrabold text-[var(--accent-ochre-ink)]"
+            className="gold-btn flex h-13 items-center justify-center text-lg font-extrabold"
             aria-label="Cambiar signo"
           >
             +/−
@@ -161,7 +161,7 @@ export function NumericKeypadModal({
           <button
             type="button"
             onClick={() => appendDigit('0')}
-            className="tile-btn flex h-13 items-center justify-center bg-[var(--bg-secondary)] text-xl font-extrabold text-[var(--ink)] tabular-nums"
+            className="wood-btn flex h-13 items-center justify-center text-xl font-extrabold tabular-nums"
           >
             0
           </button>
@@ -170,9 +170,9 @@ export function NumericKeypadModal({
             type="button"
             onClick={handleBackspace}
             aria-label="Borrar dígito"
-            className="tile-btn flex h-13 items-center justify-center bg-[var(--bg-secondary)] text-[var(--ink)]"
+            className="parchment-btn flex h-13 items-center justify-center"
           >
-            <Delete className="h-5 w-5" strokeWidth={2.25} />
+            <Delete className="h-5 w-5" strokeWidth={2.1} />
           </button>
         </div>
 
@@ -183,16 +183,16 @@ export function NumericKeypadModal({
               setRaw('');
               setNegative(false);
             }}
-            className="tile-btn h-12 bg-[var(--bg-tile)] text-sm font-bold text-[var(--ink)]"
+            className="parchment-btn h-12 text-sm font-bold"
           >
             Limpiar
           </button>
           <button
             type="button"
             onClick={handleConfirm}
-            className="tile-btn flex h-12 items-center justify-center gap-2 bg-[var(--accent-primary)] text-sm font-extrabold text-[var(--accent-primary-ink)]"
+            className="forest-btn flex h-12 items-center justify-center gap-2 text-sm font-extrabold"
           >
-            <Check className="h-4 w-4" strokeWidth={2.25} />
+            <Check className="h-4 w-4" strokeWidth={2.2} />
             Aplicar
           </button>
         </div>
