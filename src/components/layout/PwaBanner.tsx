@@ -45,7 +45,7 @@ export function PwaBanner({
               type="button"
               onClick={onDismissRefresh}
               aria-label="Cerrar aviso de actualización"
-              className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--bg-secondary)]"
+              className="parchment-btn flex h-8 w-8 items-center justify-center"
             >
               <X className="h-4 w-4" strokeWidth={2.1} />
             </button>
@@ -54,13 +54,13 @@ export function PwaBanner({
       )}
 
       {offlineReady && (
-        <div className="tavern-panel flex items-center justify-between gap-2 px-4 py-2 text-xs font-bold text-[var(--ink)]">
+        <div className="tavern-card flex items-center justify-between gap-2 px-4 py-2 text-xs font-bold text-[var(--ink)]">
           <span>Aplicación lista para usarse 100 % sin conexión.</span>
           <button
             type="button"
             onClick={onDismissOffline}
             aria-label="Cerrar aviso offline"
-            className="rounded-lg p-1 text-[var(--ink-muted)] hover:bg-[var(--bg-tile)]"
+            className="parchment-btn flex h-7 w-7 items-center justify-center"
           >
             <X className="h-4 w-4" strokeWidth={2.1} />
           </button>
@@ -94,7 +94,7 @@ export function PwaBanner({
               type="button"
               onClick={onDismiss}
               aria-label="Ocultar aviso de instalación"
-              className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--bg-secondary)]"
+              className="parchment-btn flex h-8 w-8 items-center justify-center"
             >
               <X className="h-4 w-4" strokeWidth={2.1} />
             </button>
@@ -119,7 +119,7 @@ export function PwaBanner({
             type="button"
             onClick={onDismiss}
             aria-label="Ocultar ayuda iOS"
-            className="rounded-lg p-1 text-[var(--ink-muted)] hover:bg-[var(--bg-secondary)]"
+            className="parchment-btn flex h-7 w-7 items-center justify-center"
           >
             <X className="h-4 w-4" strokeWidth={2.1} />
           </button>

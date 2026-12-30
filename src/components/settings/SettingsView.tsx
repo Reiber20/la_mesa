@@ -138,10 +138,10 @@ export function SettingsView({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink)]">
+        <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--wood-surface-ink)]">
           Ajustes y copias de seguridad
         </h2>
-        <p className="text-sm font-medium text-[var(--ink-muted)]">
+        <p className="text-sm font-medium text-[var(--wood-surface-muted)]">
           Personaliza la experiencia en mesa, gestiona fichas y sincroniza tus datos.
         </p>
       </div>
@@ -160,9 +160,9 @@ export function SettingsView({
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
+                  { id: 'light', label: 'Taberna', icon: Sun },
+                  { id: 'dark', label: 'Nocturno', icon: Moon },
                   { id: 'system', label: 'Sistema', icon: Monitor },
-                  { id: 'light', label: 'Pergamino', icon: Sun },
-                  { id: 'dark', label: 'Nocturna', icon: Moon },
                 ] as { id: ThemePreference; label: string; icon: typeof Sun }[]
               ).map((item) => {
                 const Icon = item.icon;
@@ -211,7 +211,7 @@ export function SettingsView({
               }`}
             >
               <span
-                className={`absolute top-1 left-1 h-5.5 w-5.5 rounded-md border border-[#2A211B]/50 bg-[var(--accent-gold)] transition-transform ${
+                className={`absolute top-1 left-1 h-5.5 w-5.5 rounded-md border border-[#2B221B]/50 bg-[var(--accent-gold)] transition-transform ${
                   settings.keepScreenAwake ? 'translate-x-6' : ''
                 }`}
               />
@@ -250,7 +250,7 @@ export function SettingsView({
               }`}
             >
               <span
-                className={`absolute top-1 left-1 h-5.5 w-5.5 rounded-md border border-[#2A211B]/50 bg-[var(--accent-gold)] transition-transform ${
+                className={`absolute top-1 left-1 h-5.5 w-5.5 rounded-md border border-[#2B221B]/50 bg-[var(--accent-gold)] transition-transform ${
                   settings.soundEnabled ? 'translate-x-6' : ''
                 }`}
               />
@@ -392,7 +392,7 @@ export function SettingsView({
                 <button
                   type="button"
                   onClick={() => setPendingBackup(null)}
-                  className="px-3 py-1.5 text-xs font-bold text-[var(--ink-muted)]"
+                  className="parchment-btn px-3 py-1.5 text-xs font-bold"
                 >
                   Cancelar
                 </button>
@@ -421,7 +421,7 @@ export function SettingsView({
                 }
               }}
               placeholder="Añadir jugador habitual..."
-              className="tavern-input flex-1 bg-[var(--bg-tile)] px-3.5 py-2.5 text-sm font-bold"
+              className="tavern-input flex-1 px-3.5 py-2.5 text-sm font-bold"
             />
             <button
               type="button"
@@ -442,7 +442,7 @@ export function SettingsView({
                   onClick={() => setNewPlayerColor(c.hex)}
                   aria-label={c.name}
                   title={c.name}
-                  className={`h-7 w-7 rounded-md border border-[#2A211B]/70 transition ${
+                  className={`h-7 w-7 rounded-md border border-[#2B221B]/70 transition ${
                     newPlayerColor === c.hex
                       ? 'scale-110 ring-2 ring-[var(--accent-gold)] ring-offset-1 ring-offset-[var(--bg-secondary)]'
                       : 'opacity-85 hover:opacity-100'
@@ -464,10 +464,10 @@ export function SettingsView({
                     onClick={() => setNewPlayerShape(s.id)}
                     title={s.label}
                     aria-label={s.label}
-                    className={`flex h-10 items-center justify-center rounded-lg border transition ${
+                    className={`flex h-10 items-center justify-center rounded-lg transition ${
                       newPlayerShape === s.id
-                        ? 'border-[#8A5F16] bg-[var(--accent-gold)]/25 ring-2 ring-[var(--accent-gold)] shadow-xs'
-                        : 'border-[var(--border-tile)] bg-[var(--bg-tile)]/55 opacity-80 hover:opacity-100'
+                        ? 'gold-btn'
+                        : 'parchment-btn opacity-85 hover:opacity-100'
                     }`}
                   >
                     <PlayerToken color={newPlayerColor} shape={s.id} size="sm" />
@@ -487,7 +487,7 @@ export function SettingsView({
             {players.map((p) => (
               <div
                 key={p.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-tile)] bg-[var(--bg-secondary)]/55 px-3 py-2"
+                className="tavern-panel flex items-center justify-between gap-2 px-3 py-2"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <PlayerToken color={p.color} shape={p.tokenShape} size="sm" />

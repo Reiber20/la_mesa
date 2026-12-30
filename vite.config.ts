@@ -28,8 +28,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'any',
-        theme_color: '#3D271A',
-        background_color: '#F3ECDF',
+        theme_color: '#231B15',
+        background_color: '#231B15',
         categories: ['games', 'utilities'],
         icons: [
           {

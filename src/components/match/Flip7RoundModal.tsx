@@ -52,7 +52,7 @@ export function Flip7RoundModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1B1613]/65 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#18120E]/70 p-0 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div

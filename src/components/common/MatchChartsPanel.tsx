@@ -107,8 +107,8 @@ export function MatchChartsPanel({
                   onClick={() => selectChartType(tab.id)}
                   className={`flex items-center justify-center gap-1 rounded-md px-1.5 py-1.5 text-[11px] font-bold transition sm:px-2.5 ${
                     active
-                      ? 'bg-[var(--wood-btn)] text-[var(--wood-ink)] shadow-xs'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                      ? 'wood-btn'
+                      : 'text-[var(--ink)]/75 hover:text-[var(--ink)]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.1} />
@@ -310,7 +310,7 @@ function TimelineSvgChart({
                   cy={yFor(val)}
                   r={s.points.length > 14 ? '3.5' : '4.5'}
                   fill={s.color}
-                  stroke="#2A211B"
+                  stroke="#2B221B"
                   strokeWidth="1.6"
                 />
               ))}
@@ -432,7 +432,7 @@ function BarComparisonSvgChart({
                 height={rectH}
                 rx="5"
                 fill={p.color}
-                stroke="#2A211B"
+                stroke="#2B221B"
                 strokeWidth="1.6"
               />
               <text
@@ -507,7 +507,7 @@ function DonutShareSvgChart({ match }: { match: Match }) {
               cy={cy}
               r={outerR}
               fill={positivePlayers[0].color}
-              stroke="#2A211B"
+              stroke="#2B221B"
               strokeWidth="1.75"
             />
             <circle
@@ -515,7 +515,7 @@ function DonutShareSvgChart({ match }: { match: Match }) {
               cy={cy}
               r={innerR}
               fill="var(--bg-tile)"
-              stroke="#2A211B"
+              stroke="#2B221B"
               strokeWidth="1.75"
             />
           </g>
@@ -545,7 +545,7 @@ function DonutShareSvgChart({ match }: { match: Match }) {
                 key={p.id}
                 d={d}
                 fill={p.color}
-                stroke="#2A211B"
+                stroke="#2B221B"
                 strokeWidth="1.75"
                 strokeLinejoin="round"
               />

@@ -12,7 +12,7 @@ export type PlayerTokenShape =
   | 'crown'
   | 'wizard'
   | 'tower'
-  | 'dragon'
+  | 'cat'
   | 'chalice'
   | 'pawn'
   | 'die'
@@ -23,22 +23,22 @@ export type PlayerTokenShape =
   | 'ship';
 
 export const PLAYER_TOKEN_SHAPES: { id: PlayerTokenShape; label: string }[] = [
-  { id: 'meeple', label: 'Meeple clásico' },
-  { id: 'helmet', label: 'Yelmo de caballero' },
-  { id: 'sword', label: 'Espada (Excalibur)' },
-  { id: 'shield', label: 'Escudo heráldico' },
-  { id: 'crown', label: 'Corona real' },
-  { id: 'wizard', label: 'Sombrero de mago' },
-  { id: 'tower', label: 'Torre de castillo' },
-  { id: 'dragon', label: 'Dragón' },
-  { id: 'chalice', label: 'Cáliz (Grial)' },
-  { id: 'pawn', label: 'Peón de ajedrez' },
+  { id: 'meeple', label: 'Meeple' },
+  { id: 'helmet', label: 'Yelmo' },
+  { id: 'sword', label: 'Espada' },
+  { id: 'shield', label: 'Escudo' },
+  { id: 'crown', label: 'Corona' },
+  { id: 'wizard', label: 'Mago' },
+  { id: 'tower', label: 'Torre' },
+  { id: 'cat', label: 'Gato' },
+  { id: 'chalice', label: 'Cáliz' },
+  { id: 'pawn', label: 'Peón' },
   { id: 'die', label: 'Dado' },
-  { id: 'bow', label: 'Arco y flecha' },
-  { id: 'axe', label: 'Hacha medieval' },
-  { id: 'raven', label: 'Búho / Cuervo' },
-  { id: 'key', label: 'Llave antigua' },
-  { id: 'ship', label: 'Barco de vela' },
+  { id: 'bow', label: 'Arco' },
+  { id: 'axe', label: 'Hacha' },
+  { id: 'raven', label: 'Búho' },
+  { id: 'key', label: 'Llave' },
+  { id: 'ship', label: 'Barco' },
 ];
 
 export interface PlayerColorOption {
@@ -47,18 +47,18 @@ export interface PlayerColorOption {
 }
 
 export const PLAYER_COLORS: PlayerColorOption[] = [
-  { name: 'Verde bosque', hex: '#2F5D4A' },
-  { name: 'Carmesí ladrillo', hex: '#B84A39' },
-  { name: 'Azul pizarra', hex: '#3E5C76' },
-  { name: 'Oro viejo', hex: '#C98E2B' },
-  { name: 'Ciruela oscura', hex: '#6D466B' },
-  { name: 'Turquesa musgo', hex: '#2E7873' },
-  { name: 'Roble tostado', hex: '#9C5E35' },
-  { name: 'Oliva campestre', hex: '#6F7D3B' },
-  { name: 'Burdeos', hex: '#873242' },
-  { name: 'Añil nocturno', hex: '#464E7A' },
-  { name: 'Hierro mate', hex: '#5C6166' },
-  { name: 'Rosa antiguo', hex: '#B56576' },
+  { name: 'Verde Bosque', hex: '#2E543A' },
+  { name: 'Arcilla', hex: '#A64532' },
+  { name: 'Lapis', hex: '#3E576F' },
+  { name: 'Mostaza', hex: '#C98E2A' },
+  { name: 'Ciruela', hex: '#6D466B' },
+  { name: 'Turquesa Antiguo', hex: '#2E7873' },
+  { name: 'Bronce', hex: '#9C5E35' },
+  { name: 'Oliva', hex: '#6F7D3B' },
+  { name: 'Borgoña', hex: '#873242' },
+  { name: 'Índigo', hex: '#464E7A' },
+  { name: 'Pizarra', hex: '#5C6166' },
+  { name: 'Rosa Arcilla', hex: '#B56576' },
 ];
 
 export interface PlayerProfile {
@@ -119,7 +119,7 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'system',
+  theme: 'light',
   keepScreenAwake: false,
   soundEnabled: true,
 };

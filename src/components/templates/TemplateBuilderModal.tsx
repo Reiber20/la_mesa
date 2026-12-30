@@ -266,7 +266,7 @@ export function TemplateBuilderModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B1613]/65 p-3 sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#18120E]/70 p-3 sm:p-5"
       onClick={onClose}
     >
       <div
@@ -317,7 +317,7 @@ export function TemplateBuilderModal({
                     key={c.hex}
                     type="button"
                     onClick={() => setAccentColor(c.hex)}
-                    className={`h-7 w-7 rounded-md border border-[#2A211B]/70 transition ${
+                    className={`h-7 w-7 rounded-md border border-[#2B221B]/70 transition ${
                       accentColor === c.hex
                         ? 'scale-110 ring-2 ring-[var(--accent-gold)]'
                         : 'opacity-85 hover:opacity-100'
@@ -447,7 +447,7 @@ export function TemplateBuilderModal({
                             )
                           }
                           placeholder="Nombre (ej. Monedas, Objetivos...)"
-                          className="tavern-input w-full bg-[var(--bg-tile)] px-3 py-2 text-xs font-bold"
+                          className="tavern-input w-full px-3 py-2 text-xs font-bold"
                         />
                       </div>
 
@@ -463,7 +463,7 @@ export function TemplateBuilderModal({
                             )
                           }
                           placeholder="Grupo (ej. Cartas)"
-                          className="tavern-input w-full bg-[var(--bg-tile)] px-3 py-2 text-xs font-medium"
+                          className="tavern-input w-full px-3 py-2 text-xs font-medium"
                         />
                       </div>
 
@@ -482,7 +482,7 @@ export function TemplateBuilderModal({
                               ),
                             )
                           }
-                          className="tavern-input w-full bg-[var(--bg-tile)] px-2.5 py-2 text-xs font-bold"
+                          className="tavern-input w-full px-2.5 py-2 text-xs font-bold"
                         >
                           <option value="direct">Puntos directos</option>
                           <option value="multiplier">Multiplicador (× N)</option>
@@ -530,7 +530,7 @@ export function TemplateBuilderModal({
                                   ),
                                 )
                               }
-                              className="tavern-input w-16 bg-[var(--bg-tile)] px-2 py-1 text-center font-bold tabular-nums"
+                              className="tavern-input w-16 px-2 py-1 text-center font-bold tabular-nums"
                             />
                             <span>PV por unidad</span>
                           </label>
@@ -552,7 +552,7 @@ export function TemplateBuilderModal({
                                   ),
                                 )
                               }
-                              className="tavern-input w-14 bg-[var(--bg-tile)] px-2 py-1 text-center font-bold tabular-nums"
+                              className="tavern-input w-14 px-2 py-1 text-center font-bold tabular-nums"
                             />
                             <span>unidades =</span>
                             <input
@@ -567,7 +567,7 @@ export function TemplateBuilderModal({
                                   ),
                                 )
                               }
-                              className="tavern-input w-14 bg-[var(--bg-tile)] px-2 py-1 text-center font-bold tabular-nums"
+                              className="tavern-input w-14 px-2 py-1 text-center font-bold tabular-nums"
                             />
                             <span>PV</span>
                           </div>

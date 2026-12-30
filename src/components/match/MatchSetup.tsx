@@ -315,7 +315,7 @@ export function MatchSetup({
     <div className="space-y-6">
       {/* Partidas pausadas */}
       {pausedMatches.length > 0 && (
-        <section className="tavern-card bg-[var(--accent-gold)]/12 p-4">
+        <section className="tavern-card border-[var(--accent-gold)]/70 p-4">
           <div className="mb-3 flex items-center gap-2">
             <Clock className="h-4.5 w-4.5 text-[var(--accent-gold)]" strokeWidth={2.1} />
             <h2 className="font-display text-base font-bold text-[var(--ink)]">
@@ -366,10 +366,10 @@ export function MatchSetup({
       {/* Cabecera Nueva Partida */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink)]">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--wood-surface-ink)]">
             Preparar mesa
           </h2>
-          <p className="text-sm font-medium text-[var(--ink-muted)]">
+          <p className="text-sm font-medium text-[var(--wood-surface-muted)]">
             Elige un contador rápido o una hoja dedicada para tu partida.
           </p>
         </div>
@@ -387,8 +387,8 @@ export function MatchSetup({
             }}
             className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition sm:text-sm ${
               setupType === 'flexible'
-                ? 'bg-[var(--wood-btn)] text-[var(--wood-ink)] shadow-[0_2px_0_var(--wood-shadow)]'
-                : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                ? 'wood-btn'
+                : 'text-[var(--ink)]/75 hover:bg-black/5 hover:text-[var(--ink)]'
             }`}
           >
             <Flame className="h-4 w-4" strokeWidth={2.1} />
@@ -402,8 +402,8 @@ export function MatchSetup({
             }}
             className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition sm:text-sm ${
               setupType === 'template'
-                ? 'bg-[var(--wood-btn)] text-[var(--wood-ink)] shadow-[0_2px_0_var(--wood-shadow)]'
-                : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                ? 'wood-btn'
+                : 'text-[var(--ink)]/75 hover:bg-black/5 hover:text-[var(--ink)]'
             }`}
           >
             <LayoutGrid className="h-4 w-4" strokeWidth={2.1} />
@@ -428,16 +428,16 @@ export function MatchSetup({
                       key={tpl.id}
                       type="button"
                       onClick={() => handleSelectTemplate(tpl)}
-                      className={`flex items-start justify-between gap-3 rounded-xl border p-3 text-left transition ${
+                      className={`flex items-start justify-between gap-3 rounded-xl p-3 text-left transition ${
                         selected
-                          ? 'border-[#8A5F16] bg-[var(--accent-gold)]/18 shadow-xs'
-                          : 'border-[var(--border-tile)] bg-[var(--bg-secondary)]/55 hover:border-[var(--border-strong)]'
+                          ? 'gold-btn'
+                          : 'parchment-btn'
                       }`}
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <span
-                            className="h-3.5 w-3.5 shrink-0 rounded-sm border border-[#2A211B]/50"
+                            className="h-3.5 w-3.5 shrink-0 rounded-sm border border-[#2B221B]/50"
                             style={{ backgroundColor: tpl.accentColor }}
                           />
                           <span className="font-display truncate text-sm font-bold text-[var(--ink)]">
@@ -487,32 +487,32 @@ export function MatchSetup({
                   <button
                     type="button"
                     onClick={() => setFlexMode('free')}
-                    className={`rounded-xl border p-3 text-left transition ${
+                    className={`rounded-xl p-3 text-left transition ${
                       flexMode === 'free'
-                        ? 'border-[#8A5F16] bg-[var(--accent-gold)]/20 shadow-xs'
-                        : 'border-[var(--border-tile)] bg-[var(--bg-secondary)]/50'
+                        ? 'gold-btn'
+                        : 'parchment-btn'
                     }`}
                   >
-                    <span className="font-display block text-sm font-bold text-[var(--ink)]">
+                    <span className="font-display block text-sm font-bold">
                       Marcador libre
                     </span>
-                    <span className="text-[11px] font-medium text-[var(--ink-muted)]">
+                    <span className="block text-[11px] font-medium opacity-80">
                       Suma y resta en tiempo real
                     </span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setFlexMode('rounds')}
-                    className={`rounded-xl border p-3 text-left transition ${
+                    className={`rounded-xl p-3 text-left transition ${
                       flexMode === 'rounds'
-                        ? 'border-[#8A5F16] bg-[var(--accent-gold)]/20 shadow-xs'
-                        : 'border-[var(--border-tile)] bg-[var(--bg-secondary)]/50'
+                        ? 'gold-btn'
+                        : 'parchment-btn'
                     }`}
                   >
-                    <span className="font-display block text-sm font-bold text-[var(--ink)]">
+                    <span className="font-display block text-sm font-bold">
                       Por rondas
                     </span>
-                    <span className="text-[11px] font-medium text-[var(--ink-muted)]">
+                    <span className="block text-[11px] font-medium opacity-80">
                       Tabla ronda a ronda
                     </span>
                   </button>
@@ -715,7 +715,7 @@ export function MatchSetup({
                     }
                   }}
                   placeholder="Nombre del jugador..."
-                  className="tavern-input flex-1 bg-[var(--bg-tile)] px-3 py-2.5 text-sm font-semibold"
+                  className="tavern-input flex-1 px-3 py-2.5 text-sm font-semibold"
                 />
                 <button
                   type="button"
@@ -736,7 +736,7 @@ export function MatchSetup({
                       onClick={() => setNewColor(c.hex)}
                       title={c.name}
                       aria-label={`Color ${c.name}`}
-                      className={`h-7 w-7 rounded-md border border-[#2A211B]/70 transition ${
+                      className={`h-7 w-7 rounded-md border border-[#2B221B]/70 transition ${
                         newColor === c.hex
                           ? 'scale-110 ring-2 ring-[var(--accent-gold)] ring-offset-1 ring-offset-[var(--bg-secondary)]'
                           : 'opacity-85 hover:opacity-100'
@@ -759,10 +759,10 @@ export function MatchSetup({
                         onClick={() => setNewShape(s.id)}
                         title={s.label}
                         aria-label={s.label}
-                        className={`flex h-10 items-center justify-center rounded-lg border transition ${
+                        className={`flex h-10 items-center justify-center rounded-lg transition ${
                           newShape === s.id
-                            ? 'border-[#8A5F16] bg-[var(--accent-gold)]/25 ring-2 ring-[var(--accent-gold)] shadow-xs'
-                            : 'border-[var(--border-tile)] bg-[var(--bg-tile)]/55 opacity-80 hover:opacity-100'
+                            ? 'gold-btn'
+                            : 'parchment-btn opacity-85 hover:opacity-100'
                         }`}
                       >
                         <PlayerToken color={newColor} shape={s.id} size="sm" />
@@ -788,7 +788,7 @@ export function MatchSetup({
               {roster.map((player, index) => (
                 <div
                   key={player.draftId}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-tile)] bg-[var(--bg-secondary)]/55 px-3 py-2"
+                  className="tavern-panel flex items-center justify-between gap-2 px-3 py-2"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <span className="w-5 text-center text-xs font-extrabold text-[var(--ink-muted)] tabular-nums">

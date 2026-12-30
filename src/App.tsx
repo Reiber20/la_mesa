@@ -43,6 +43,9 @@ export function App() {
 
   const [activeTab, setActiveTab] = useState<NavTab>('match');
   const [preselectedTemplateId, setPreselectedTemplateId] = useState<string | null>(null);
+  const [requestedToolFocus, setRequestedToolFocus] = useState<
+    'dice' | 'starter' | 'timer' | null
+  >(null);
   const [toast, setToast] = useState<{
     text: string;
     actionLabel?: string;
@@ -98,6 +101,22 @@ export function App() {
     });
   };
 
+  const handleQuickTableTool = async (
+    tool: 'dice' | 'starter' | 'timer' | 'new_match',
+    currentMatch: Match,
+  ) => {
+    if (tool === 'new_match') {
+      await pauseMatch(currentMatch);
+      setActiveTab('match');
+      setToast({
+        text: `Partida «${currentMatch.title}» pausada. Puedes preparar una nueva o reanudarla arriba.`,
+      });
+      return;
+    }
+    setRequestedToolFocus(tool);
+    setActiveTab('tools');
+  };
+
   const activeTemplate = activeMatch
     ? findTemplateById(activeMatch.templateId, customTemplates)
     : undefined;
@@ -106,8 +125,8 @@ export function App() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-table)]">
-        <div className="tavern-card p-6 text-center">
+      <div className="wood-table-bg flex min-h-screen items-center justify-center">
+        <div className="tavern-card relative z-10 p-6 text-center">
           <img
             src="/logo.png"
             alt="La Mesa"
@@ -151,7 +170,7 @@ export function App() {
             onUpdateSw={() => pwa.updateServiceWorker(true)}
           />
           {toast && (
-            <div className="tavern-card flex flex-wrap items-center justify-between gap-2 bg-[var(--accent-forest)]/12 px-4 py-2.5 text-xs font-bold text-[var(--ink)]">
+            <div className="tavern-card flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs font-bold text-[var(--ink)]">
               <span>{toast.text}</span>
               <div className="flex items-center gap-2">
                 {toast.actionLabel && toast.onAction && (
@@ -166,7 +185,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setToast(null)}
-                  className="rounded-md px-2 py-1 text-xs font-bold text-[var(--ink-muted)] hover:bg-[var(--bg-secondary)]"
+                  className="parchment-btn px-3 py-1.5 text-xs font-bold"
                 >
                   Cerrar
                 </button>
@@ -196,17 +215,21 @@ export function App() {
               match={activeMatch}
               template={activeTemplate}
               soundEnabled={settings.soundEnabled}
+              savedPlayers={players}
               onUpdateMatch={updateMatch}
               onPauseMatch={handlePauseCurrent}
               onFinishMatch={handleFinishCurrent}
+              onQuickTool={(tool) => handleQuickTableTool(tool, activeMatch)}
             />
           ) : (
             <FlexibleCounterView
               match={activeMatch}
               soundEnabled={settings.soundEnabled}
+              savedPlayers={players}
               onUpdateMatch={updateMatch}
               onPauseMatch={handlePauseCurrent}
               onFinishMatch={handleFinishCurrent}
+              onQuickTool={(tool) => handleQuickTableTool(tool, activeMatch)}
             />
           )}
         </>
@@ -226,6 +249,8 @@ export function App() {
           activeMatch={activeMatch}
           players={players}
           soundEnabled={settings.soundEnabled}
+          requestedToolFocus={requestedToolFocus}
+          onClearToolFocus={() => setRequestedToolFocus(null)}
         />
       )}
 

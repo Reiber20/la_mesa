@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Dices,
   Flag,
@@ -29,6 +29,8 @@ interface TableToolsViewProps {
   activeMatch: Match | null;
   players: PlayerProfile[];
   soundEnabled: boolean;
+  requestedToolFocus?: 'dice' | 'starter' | 'timer' | null;
+  onClearToolFocus?: () => void;
 }
 
 const DIE_SIDES = [4, 6, 8, 10, 12, 20] as const;
@@ -37,8 +39,29 @@ export function TableToolsView({
   activeMatch,
   players,
   soundEnabled,
+  requestedToolFocus,
+  onClearToolFocus,
 }: TableToolsViewProps) {
   const [toolFilter, setToolFilter] = useState<'all' | 'chess' | 'table'>('all');
+  const starterRef = useRef<HTMLElement | null>(null);
+  const diceRef = useRef<HTMLElement | null>(null);
+  const timerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!requestedToolFocus) return;
+    setToolFilter((prev) => (prev === 'chess' ? 'all' : prev));
+    const timerId = window.setTimeout(() => {
+      const target =
+        requestedToolFocus === 'dice'
+          ? diceRef.current
+          : requestedToolFocus === 'starter'
+            ? starterRef.current
+            : timerRef.current;
+      target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      onClearToolFocus?.();
+    }, 60);
+    return () => window.clearTimeout(timerId);
+  }, [requestedToolFocus, onClearToolFocus]);
 
   // 1. Selector de jugador inicial
   const [sourceMode, setSourceMode] = useState<'auto' | 'custom'>(
@@ -184,10 +207,10 @@ export function TableToolsView({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink)]">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--wood-surface-ink)]">
             Herramientas de mesa
           </h2>
-          <p className="text-sm font-medium text-[var(--ink-muted)]">
+          <p className="text-sm font-medium text-[var(--wood-surface-muted)]">
             Sorteo de inicio, dados de madera, control de turno y reloj de ajedrez.
           </p>
         </div>
@@ -206,8 +229,8 @@ export function TableToolsView({
               onClick={() => setToolFilter(tab.id)}
               className={`rounded-md px-3 py-1.5 text-xs font-bold transition ${
                 toolFilter === tab.id
-                  ? 'bg-[var(--wood-btn)] text-[var(--wood-ink)] shadow-[0_1px_0_var(--wood-shadow)]'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                  ? 'wood-btn'
+                  : 'text-[var(--ink)]/75 hover:text-[var(--ink)]'
               }`}
             >
               {tab.label}
@@ -219,7 +242,7 @@ export function TableToolsView({
       {(toolFilter === 'all' || toolFilter === 'table') && (
         <div className="grid gap-5 lg:grid-cols-3">
           {/* 1. Selector de jugador inicial */}
-          <section className="tavern-card flex flex-col justify-between p-5">
+          <section ref={starterRef} className="tavern-card flex flex-col justify-between p-5">
             <div>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -318,7 +341,7 @@ export function TableToolsView({
           </section>
 
           {/* 2. Lanzador de dados */}
-          <section className="tavern-card flex flex-col justify-between p-5">
+          <section ref={diceRef} className="tavern-card flex flex-col justify-between p-5">
             <div>
               <div className="mb-3 flex items-center gap-2">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#1E3E31] bg-[var(--accent-forest)] text-[var(--accent-forest-ink)]">
@@ -411,7 +434,7 @@ export function TableToolsView({
           </section>
 
           {/* 3. Temporizador y cronómetro de turno */}
-          <section className="tavern-card flex flex-col justify-between p-5">
+          <section ref={timerRef} className="tavern-card flex flex-col justify-between p-5">
             <div>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -430,10 +453,10 @@ export function TableToolsView({
                       setClockRunning(false);
                       setClockMode('countdown');
                     }}
-                    className={`rounded-md px-2.5 py-1.5 text-[11px] font-bold ${
+                    className={`rounded-md px-2.5 py-1.5 text-[11px] font-bold transition ${
                       clockMode === 'countdown'
-                        ? 'bg-[var(--bg-tile)] text-[var(--ink)] shadow-xs'
-                        : 'text-[var(--ink-muted)]'
+                        ? 'wood-btn'
+                        : 'text-[var(--ink)]/75'
                     }`}
                   >
                     Temporizador
@@ -444,10 +467,10 @@ export function TableToolsView({
                       setClockRunning(false);
                       setClockMode('stopwatch');
                     }}
-                    className={`rounded-md px-2.5 py-1.5 text-[11px] font-bold ${
+                    className={`rounded-md px-2.5 py-1.5 text-[11px] font-bold transition ${
                       clockMode === 'stopwatch'
-                        ? 'bg-[var(--bg-tile)] text-[var(--ink)] shadow-xs'
-                        : 'text-[var(--ink-muted)]'
+                        ? 'wood-btn'
+                        : 'text-[var(--ink)]/75'
                     }`}
                   >
                     Cronómetro

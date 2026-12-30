@@ -60,7 +60,7 @@ export function NumericKeypadModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1B1613]/65 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#18120E]/70 p-0 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
@@ -95,8 +95,8 @@ export function NumericKeypadModal({
             }}
             className={`rounded-md py-2 text-xs font-bold transition ${
               mode === 'delta'
-                ? 'border border-[var(--border-strong)] bg-[var(--bg-tile)] text-[var(--ink)] shadow-xs'
-                : 'text-[var(--ink-muted)]'
+                ? 'wood-btn'
+                : 'text-[var(--ink)]/75'
             }`}
           >
             Sumar / Restar (±)
@@ -110,8 +110,8 @@ export function NumericKeypadModal({
             }}
             className={`rounded-md py-2 text-xs font-bold transition ${
               mode === 'set'
-                ? 'border border-[var(--border-strong)] bg-[var(--bg-tile)] text-[var(--ink)] shadow-xs'
-                : 'text-[var(--ink-muted)]'
+                ? 'wood-btn'
+                : 'text-[var(--ink)]/75'
             }`}
           >
             Valor exacto (=)

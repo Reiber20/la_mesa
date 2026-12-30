@@ -10,29 +10,39 @@ import {
   Table2,
   Undo2,
   UserCheck,
+  UserPlus,
 } from 'lucide-react';
 import { hapticScore } from '../../lib/haptics';
 import {
   computeSheetBreakdown,
+  createEmptySheetValues,
   createId,
   evaluateCategoryPoints,
   formatDuration,
   rankPlayers,
 } from '../../lib/scoring';
 import { playWoodTap } from '../../lib/sound';
-import type { Match, ScoreAction } from '../../types/models';
+import type { Match, PlayerProfile, ScoreAction } from '../../types/models';
 import type { GameTemplate, ScoringCategory } from '../../types/templates';
 import { MatchChartsPanel } from '../common/MatchChartsPanel';
 import { NumericKeypadModal } from '../common/NumericKeypadModal';
 import { LeaderCrownBadge, PlayerToken } from '../common/PlayerToken';
+import {
+  buildJoinedMatchPlayer,
+  QuickAddPlayerModal,
+  TableToolsStrip,
+  type QuickToolAction,
+} from './MatchQuickActions';
 
 interface ScoreSheetViewProps {
   match: Match;
   template: GameTemplate;
   soundEnabled: boolean;
+  savedPlayers: PlayerProfile[];
   onUpdateMatch: (updated: Match) => Promise<void>;
   onPauseMatch: (match: Match) => Promise<void>;
   onFinishMatch: (match: Match) => Promise<void>;
+  onQuickTool: (tool: QuickToolAction) => void;
 }
 
 interface SheetKeypadTarget {
@@ -46,14 +56,17 @@ export function ScoreSheetView({
   match,
   template,
   soundEnabled,
+  savedPlayers,
   onUpdateMatch,
   onPauseMatch,
   onFinishMatch,
+  onQuickTool,
 }: ScoreSheetViewProps) {
   const [elapsed, setElapsed] = useState(match.elapsedSeconds);
   const [selectedPlayerId, setSelectedPlayerId] = useState<string>(match.players[0]?.id ?? '');
   const [mobileMode, setMobileMode] = useState<'player' | 'compare'>('player');
   const [keypadTarget, setKeypadTarget] = useState<SheetKeypadTarget | null>(null);
+  const [addPlayerOpen, setAddPlayerOpen] = useState(false);
   const [confirmFinish, setConfirmFinish] = useState(false);
   const [bouncingPlayers, setBouncingPlayers] = useState<Record<string, boolean>>({});
   const [floatingDeltas, setFloatingDeltas] = useState<
@@ -279,7 +292,7 @@ export function ScoreSheetView({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className="h-3.5 w-3.5 shrink-0 rounded-sm border border-[#2A211B]/50"
+              className="h-3.5 w-3.5 shrink-0 rounded-sm border border-[#2B221B]/50"
               style={{ backgroundColor: template.accentColor }}
             />
             <h2 className="font-display truncate text-xl font-bold text-[var(--ink)]">
@@ -321,20 +334,29 @@ export function ScoreSheetView({
             <Pause className="h-4 w-4" strokeWidth={2.1} />
             Pausar
           </button>
-          <button
-            type="button"
-            onClick={() => setConfirmFinish(true)}
-            className="forest-btn inline-flex min-h-11 items-center gap-1.5 px-4 py-2 text-xs font-extrabold"
-          >
-            <CheckCircle2 className="h-4 w-4" strokeWidth={2.1} />
-            Finalizar
-          </button>
+            <button
+              type="button"
+              disabled={match.players.length >= template.maxPlayers}
+              onClick={() => setAddPlayerOpen(true)}
+              className="wood-btn inline-flex min-h-11 items-center gap-1.5 px-3 py-2 text-xs font-extrabold"
+            >
+              <UserPlus className="h-4 w-4" strokeWidth={2.1} />
+              + Jugador
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmFinish(true)}
+              className="forest-btn inline-flex min-h-11 items-center gap-1.5 px-4 py-2 text-xs font-extrabold"
+            >
+              <CheckCircle2 className="h-4 w-4" strokeWidth={2.1} />
+              Finalizar
+            </button>
+          </div>
         </div>
-      </div>
 
       {/* Aviso de meta alcanzada */}
       {targetReachedPlayers.length > 0 && (
-        <div className="tavern-card flex flex-wrap items-center justify-between gap-3 bg-[var(--accent-gold)]/20 px-4 py-3 text-sm text-[var(--ink)]">
+        <div className="tavern-card flex flex-wrap items-center justify-between gap-3 border-[var(--accent-gold)] px-4 py-3 text-sm text-[var(--ink)]">
           <div className="flex items-center gap-2 font-medium">
             <AlertTriangle className="h-5 w-5 shrink-0 text-[var(--accent-crimson)]" strokeWidth={2.1} />
             <span>
@@ -710,8 +732,36 @@ export function ScoreSheetView({
         </div>
       </div>
 
+      {/* Franja de 4 herramientas de mesa sobre madera oscura */}
+      <TableToolsStrip onSelectTool={onQuickTool} />
+
       {/* Gráfica en vivo mientras la partida está en marcha */}
       <MatchChartsPanel match={match} />
+
+      {/* Modal añadir jugador en curso */}
+      <QuickAddPlayerModal
+        open={addPlayerOpen}
+        savedPlayers={savedPlayers}
+        existingPlayers={match.players}
+        maxPlayers={template.maxPlayers}
+        onClose={() => setAddPlayerOpen(false)}
+        onAddPlayer={async (input) => {
+          const emptySheet = createEmptySheetValues(template);
+          const startScore = computeSheetBreakdown(template, emptySheet, match.initialScore).total;
+          const joined = buildJoinedMatchPlayer({
+            ...input,
+            initialScore: startScore,
+            roundCount: 0,
+            mode: 'sheet',
+            sheetValues: emptySheet,
+          });
+          await onUpdateMatch({
+            ...match,
+            elapsedSeconds: elapsed,
+            players: [...match.players, joined],
+          });
+        }}
+      />
 
       {/* Teclado numérico */}
       <NumericKeypadModal
@@ -735,7 +785,7 @@ export function ScoreSheetView({
       {/* Confirmar fin de partida */}
       {confirmFinish && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B1613]/65 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18120E]/70 p-4"
           onClick={() => setConfirmFinish(false)}
         >
           <div className="tavern-card w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}>

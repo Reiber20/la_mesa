@@ -55,7 +55,7 @@ export function TemplatesView({
     <article key={tpl.id} className="tavern-card flex flex-col justify-between p-4">
       <div>
         <div
-          className="mb-3 h-2 w-full rounded-sm border border-[#2A211B]/30"
+          className="mb-3 h-2 w-full rounded-sm border border-[#2B221B]/30"
           style={{ backgroundColor: tpl.accentColor }}
         />
 
@@ -138,10 +138,10 @@ export function TemplatesView({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink)]">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--wood-surface-ink)]">
             Hojas de puntuación
           </h2>
-          <p className="text-sm font-medium text-[var(--ink-muted)]">
+          <p className="text-sm font-medium text-[var(--wood-surface-muted)]">
             Plantillas con cálculo automático y creador para tus propios juegos.
           </p>
         </div>
@@ -167,7 +167,7 @@ export function TemplatesView({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar juego por nombre..."
-          className="tavern-input w-full bg-[var(--bg-tile)] py-2.5 pr-4 pl-10 text-sm font-semibold"
+          className="tavern-input w-full py-2.5 pr-4 pl-10 text-sm font-semibold"
         />
       </div>
 
@@ -175,13 +175,13 @@ export function TemplatesView({
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-[var(--accent-gold)]" strokeWidth={2.1} />
-          <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+          <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--wood-surface-muted)]">
             Tus plantillas personalizadas ({filteredCustom.length})
           </h3>
         </div>
 
         {filteredCustom.length === 0 ? (
-          <div className="tavern-panel border-dashed p-6 text-center">
+          <div className="tavern-card border-dashed p-6 text-center">
             <p className="font-display text-sm font-bold text-[var(--ink)]">
               Aún no has creado plantillas personalizadas.
             </p>
@@ -206,7 +206,7 @@ export function TemplatesView({
 
       {/* Plantillas integradas */}
       <section className="space-y-3">
-        <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+        <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--wood-surface-muted)]">
           Juegos incluidos ({filteredBuiltins.length})
         </h3>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

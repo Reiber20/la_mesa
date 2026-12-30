@@ -257,14 +257,14 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
     const rotated = flipTopPad && isTopOrFirst;
 
     const surfaceClasses = isFlagged
-      ? 'border-[#752B20] bg-[var(--accent-crimson)] text-[var(--accent-crimson-ink)] shadow-[0_2px_0_#752B20]'
+      ? 'border-[#6E291C] bg-[var(--accent-crimson)] text-[var(--accent-crimson-ink)] shadow-[0_2px_0_#6E291C]'
       : isWhite
         ? isActive
-          ? 'border-[#8A5F16] bg-[#FBF8F1] text-[#2A211B] ring-2 ring-[var(--accent-gold)] shadow-[0_2px_0_#B8A891]'
-          : 'border-[#D4C8B4] bg-[#EDE4D3] text-[#2A211B] shadow-[0_2px_0_#B8A891]'
+          ? 'border-[#8A5512] bg-[#F1EAD9] text-[#2B221B] ring-2 ring-[var(--accent-gold)] shadow-[0_2px_0_#B9AA92]'
+          : 'border-[#D8CEBC] bg-[#E5DCC9] text-[#2B221B] shadow-[0_2px_0_#B9AA92]'
         : isActive
-          ? 'border-[#8A5F16] bg-[#261F1B] text-[#F2E9DC] ring-2 ring-[var(--accent-gold)] shadow-[0_2px_0_#120E0C]'
-          : 'border-[#42352C] bg-[#3D271A] text-[#FAF5EB] shadow-[0_2px_0_#120E0C]';
+          ? 'border-[#D98A28] bg-[#2E251E] text-[#F1EAD9] ring-2 ring-[var(--accent-gold)] shadow-[0_2px_0_#18120E]'
+          : 'border-[#3A2C22] bg-[#18120E] text-[#F1EAD9] shadow-[0_2px_0_#0D0906]';
 
     return (
       <button
@@ -279,8 +279,8 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
         <div className="flex w-full items-center justify-between gap-2 text-xs font-extrabold uppercase tracking-wider">
           <span className="inline-flex items-center gap-1.5">
             <span
-              className={`h-3 w-3 rounded-sm border border-[#2A211B] ${
-                isWhite ? 'bg-[#FBF8F1]' : 'bg-[#1B1613]'
+              className={`h-3 w-3 rounded-sm border border-[#2B221B] ${
+                isWhite ? 'bg-[#F1EAD9]' : 'bg-[#18120E]'
               }`}
             />
             {isWhite ? 'Blancas' : 'Negras'}
@@ -455,7 +455,7 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
                 max={180}
                 value={customMinutes}
                 onChange={(e) => setCustomMinutes(Math.max(0, Math.min(180, Number(e.target.value) || 0)))}
-                className="tavern-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
+                className="tavern-input w-full px-3 py-2 text-sm font-extrabold tabular-nums"
               />
             </div>
 
@@ -469,7 +469,7 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
                 max={59}
                 value={customSeconds}
                 onChange={(e) => setCustomSeconds(Math.max(0, Math.min(59, Number(e.target.value) || 0)))}
-                className="tavern-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
+                className="tavern-input w-full px-3 py-2 text-sm font-extrabold tabular-nums"
               />
             </div>
 
@@ -483,7 +483,7 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
                 max={120}
                 value={customIncrement}
                 onChange={(e) => setCustomIncrement(Math.max(0, Math.min(120, Number(e.target.value) || 0)))}
-                className="tavern-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
+                className="tavern-input w-full px-3 py-2 text-sm font-extrabold tabular-nums"
               />
             </div>
           </div>
@@ -518,7 +518,7 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
                   max={180}
                   value={blackMinutes}
                   onChange={(e) => setBlackMinutes(Math.max(0, Math.min(180, Number(e.target.value) || 0)))}
-                  className="tavern-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
+                  className="tavern-input w-full px-3 py-2 text-sm font-extrabold tabular-nums"
                 />
               </div>
               <div>
@@ -531,7 +531,7 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
                   max={59}
                   value={blackSeconds}
                   onChange={(e) => setBlackSeconds(Math.max(0, Math.min(59, Number(e.target.value) || 0)))}
-                  className="tavern-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
+                  className="tavern-input w-full px-3 py-2 text-sm font-extrabold tabular-nums"
                 />
               </div>
               <div>
@@ -544,7 +544,7 @@ export function ChessClockPanel({ soundEnabled }: ChessClockPanelProps) {
                   max={120}
                   value={blackIncrement}
                   onChange={(e) => setBlackIncrement(Math.max(0, Math.min(120, Number(e.target.value) || 0)))}
-                  className="tavern-input w-full bg-[var(--bg-tile)] px-3 py-2 text-sm font-extrabold tabular-nums"
+                  className="tavern-input w-full px-3 py-2 text-sm font-extrabold tabular-nums"
                 />
               </div>
             </div>

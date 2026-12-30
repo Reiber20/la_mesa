@@ -155,10 +155,10 @@ export function HistoryView({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink)]">
+        <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--wood-surface-ink)]">
           Historial y estadísticas
         </h2>
-        <p className="text-sm font-medium text-[var(--ink-muted)]">
+        <p className="text-sm font-medium text-[var(--wood-surface-muted)]">
           Consulta partidas guardadas, filtra por juego o jugador y analiza resultados.
         </p>
       </div>
@@ -263,12 +263,12 @@ export function HistoryView({
 
       {/* Lista de partidas */}
       <section className="space-y-3">
-        <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+        <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--wood-surface-muted)]">
           Registro de partidas ({filteredMatches.length})
         </h3>
 
         {filteredMatches.length === 0 ? (
-          <div className="tavern-panel border-dashed p-8 text-center">
+          <div className="tavern-card border-dashed p-8 text-center">
             <Trophy
               className="mx-auto h-9 w-9 text-[var(--ink-muted)] opacity-50"
               strokeWidth={2.1}
@@ -385,7 +385,7 @@ export function HistoryView({
       {/* Modal de detalle de partida */}
       {detailMatch && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B1613]/65 p-3 sm:p-5"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18120E]/70 p-3 sm:p-5"
           onClick={() => setDetailMatch(null)}
         >
           <div

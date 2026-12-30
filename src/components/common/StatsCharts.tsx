@@ -101,7 +101,7 @@ export function RoundEvolutionChart({ match }: RoundEvolutionChartProps) {
                     cy={yFor(val)}
                     r="4.5"
                     fill={s.color}
-                    stroke="#2A211B"
+                    stroke="#2B221B"
                     strokeWidth="1.6"
                   />
                 ))}
@@ -158,7 +158,7 @@ export function WinRateBarChart({ rows }: { rows: PlayerStatRow[] }) {
           </div>
           <div className="h-4 w-full overflow-hidden rounded-lg border border-[var(--border-tile)] bg-[var(--bg-secondary)]">
             <div
-              className="h-full border-r border-[#2A211B]/40 transition-all duration-500"
+              className="h-full border-r border-[#2B221B]/40 transition-all duration-500"
               style={{
                 width: `${Math.max(5, row.winRate)}%`,
                 backgroundColor: row.color,
